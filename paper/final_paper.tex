@@ -1,0 +1,860 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+% ---- REPOSITORY LINK: replace the placeholder below with the real URL ----
+\newcommand{\repourl}{\url{https://github.com/YOUR-TEAM/hybrid-retrieval}}
+
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\newcommand{\post}{$^\dagger$}
+% float placement: allow more floats per page so figures stay near their citation
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{dbltopnumber}{2}
+\definecolor{cbm}{HTML}{F47230}
+\definecolor{cde}{HTML}{257DE0}
+\definecolor{chy}{HTML}{00B894}
+\definecolor{crr}{HTML}{6A4CE2}
+\definecolor{cgr}{HTML}{666666}
+\tikzset{
+  blk/.style={draw=black!70, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=0.66cm, inner sep=2.5pt, fill=white},
+  arr/.style={-{Stealth[length=1.5mm]}, semithick, black!75},
+  lane/.style={draw=black!25, fill=black!3, rounded corners=3pt},
+  lanelab/.style={font=\scriptsize\bfseries, text=black!60, anchor=north west},
+}
+
+\begin{document}
+
+\title{When Does Hybrid Search Help? A Query-Level Analysis of Keyword, Dense, and Hybrid Retrieval for Retrieval-Augmented Generation}
+
+\author{
+\IEEEauthorblockN{Eva Mewada}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering and Computer Science} \\
+\textit{California State University, Long Beach}\\
+Long Beach, CA, USA}
+\and
+\IEEEauthorblockN{Varun Trivedi}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering and Computer Science} \\
+\textit{California State University, Long Beach}\\
+Long Beach, CA, USA}
+\linebreakand
+\IEEEauthorblockN{Avadh Joshi}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering and Computer Science} \\
+\textit{California State University, Long Beach}\\
+Long Beach, CA, USA}
+}
+
+\maketitle
+
+%=====================================================================
+\begin{abstract}
+Retrieval-augmented generation (RAG) systems increasingly combine keyword search (BM25) with dense, embedding-based search, yet the case for this hybrid design rests mostly on corpus-level averages. This paper asks three questions: which queries benefit from a hybrid, whether adapting the dense model to the target domain removes the need for the keyword component, and what the hybrid costs. On the FiQA financial question-answering benchmark (57,638 passages) we compare six systems: BM25, a pretrained dense retriever (bge-small), the same model fine-tuned on FiQA, two hybrids with convex score fusion, and a hybrid followed by a cross-encoder reranker. Every setting is chosen on the development split, and the 648-query test split is run exactly once. The main hybrid improves nDCG@10 over BM25 by 0.171 and over the pretrained dense model by 0.019 (exploratory, Holm-adjusted $p=0.018$); a depth-limited reranker adds 0.010 ($p=0.003$) to reach 0.430. The hybrid's gain grows with query--answer word overlap, from no reliable gain in the lowest-overlap third of queries to $+0.045$ in the highest. It adds under 1\,ms per query to dense search, whereas the reranker multiplies latency by about 13. On a new collection of 30 university policy pages with two AI-generated question sets, the hybrid beats its dense component by 0.09--0.14 nDCG@10 (Holm $p\le0.012$), including after domain adaptation, and it gives the highest observed answer accuracy in an exploratory RAG study (70.5\% and 70.2\%), although differences between retrieval conditions there are not significant. Code, frozen configurations, and all results are released.
+\end{abstract}
+
+\begin{IEEEkeywords}
+information retrieval, hybrid search, BM25, dense retrieval, retrieval-augmented generation, rank fusion, cross-encoder reranking, domain adaptation
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Retrieval-augmented generation (RAG) answers a question in two steps: it first searches a document collection and then asks a large language model (LLM) to generate an answer from the retrieved passages \cite{lewis2020rag}. The search step sets a ceiling on everything that follows, because a generator cannot answer correctly from passages that do not contain the answer. Choosing the retriever is therefore one of the most consequential design decisions in a RAG system.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\node[blk, text width=2.35cm, fill=black!4] (q1) at (0,0) {\textbf{Query A}\\``Should I pay off my house early?''};
+\node[blk, text width=3.0cm, anchor=west] (p1) at (2.0,0) {\textbf{Relevant passage}\\``\ldots\ \emph{prepaying} a \emph{mortgage} reduces total interest\ldots''};
+\node[blk, text width=2.35cm, fill=black!4] (q2) at (0,-1.45) {\textbf{Query B}\\``What is box 12 code D on my W-2?''};
+\node[blk, text width=3.0cm, anchor=west] (p2) at (2.0,-1.45) {\textbf{Relevant passage}\\``\ldots\ \emph{W-2}, \emph{box 12}, \emph{code D} reports elective 401(k) deferrals\ldots''};
+\draw[arr] (q1) -- (p1); \draw[arr] (q2) -- (p2);
+\node[anchor=west, align=left] at (5.25,0.18) {\textcolor{cbm}{\textbf{BM25}}: miss};
+\node[anchor=west, align=left] at (5.25,-0.18) {\textcolor{cde}{\textbf{Dense}}: hit};
+\node[anchor=west, align=left] at (5.25,-1.27) {\textcolor{cbm}{\textbf{BM25}}: hit};
+\node[anchor=west, align=left] at (5.25,-1.63) {\textcolor{cde}{\textbf{Dense}}: risky};
+\node[blk, text width=7.6cm, fill=chy!10, draw=chy] at (3.45,-2.6) {\textcolor{chy!70!black}{\textbf{Hybrid}}: fuse both ranked lists so that either signal can surface the answer. \emph{But on which queries does fusion actually change the result, and at what cost?}};
+\end{tikzpicture}
+\caption{Motivation. Lexical search (BM25) misses paraphrases (query A); dense search can miss exact identifiers (query B). Hybrid retrieval combines both, but average gains do not show which queries benefit. The examples are illustrative and were written for this figure.}
+\label{fig:motivation}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+\tikzset{col/.style={font=\scriptsize\bfseries, text=black!60, anchor=south}}
+% column headers
+\node[col] at (1.45,3.05) {1. Data};
+\node[col] at (4.75,3.05) {2. Systems};
+\node[col] at (8.0,3.05) {3. Protocol};
+\node[col] at (11.25,3.05) {4. Research question};
+\node[col] at (15.5,3.05) {5. Main finding};
+% data
+\node[blk, text width=2.6cm, minimum height=1.25cm] (fq) at (1.45,2.15) {\textbf{FiQA} (finance forum)\\57,628 passages\\5,500 / 500 / 648 queries};
+\node[blk, text width=2.6cm, minimum height=1.25cm] (cs) at (1.45,0.45) {\textbf{CSULB} (policy pages)\\30 pages, 364 chunks\\Sets A (61) and B (84) test q.};
+% systems
+\node[blk, text width=2.75cm, minimum height=2.95cm, align=left] (sys) at (4.75,1.3) {%
+\textcolor{cbm}{\textbf{S1}} BM25\\[1pt]
+\textcolor{cde}{\textbf{S2}} dense, pretrained\\[1pt]
+\textcolor{cde}{\textbf{S3}} dense, fine-tuned\\[1pt]
+\textcolor{chy!80!black}{\textbf{S4$'$/S4}} convex hybrid\\[1pt]
+\textcolor{crr}{\textbf{S5}} S4 + cross-encoder\\[1pt]
++ CSULB-adapted dense};
+% protocol
+\node[blk, text width=2.6cm] (p1) at (8.0,2.4) {Tune every setting on \textbf{dev}};
+\node[blk, text width=2.6cm] (p2) at (8.0,1.3) {Freeze configs (JSON)};
+\node[blk, text width=2.6cm, fill=cbm!10] (p3) at (8.0,0.2) {\textbf{One locked test run};\\bootstrap CIs, Holm tests};
+\draw[arr] (p1) -- (p2); \draw[arr] (p2) -- (p3);
+% RQ rows
+\node[blk, text width=3.4cm, fill=black!4] (r1) at (11.25,2.4) {\textbf{RQ1} Does the hybrid beat each retriever, and at what cost?};
+\node[blk, text width=3.4cm, fill=black!4] (r2) at (11.25,1.3) {\textbf{RQ2} Which queries benefit (overlap, identifiers)?};
+\node[blk, text width=3.4cm, fill=black!4] (r3) at (11.25,0.2) {\textbf{RQ3} Does domain adaptation remove the need for BM25?};
+\node[blk, text width=4.3cm, fill=chy!10, draw=chy] (f1) at (15.5,2.4) {+0.171 vs.\ BM25, +0.019 vs.\ dense, for $<$1\,ms extra; reranker +0.010 at 13$\times$ latency};
+\node[blk, text width=4.3cm, fill=chy!10, draw=chy] (f2) at (15.5,1.3) {Gain grows with query--answer overlap: $-0.009$ (low) to $+0.045$ (high); identifiers do not favour BM25 on FiQA};
+\node[blk, text width=4.3cm, fill=chy!10, draw=chy] (f3) at (15.5,0.2) {No: on CSULB the hybrid still adds +0.09 to +0.14 over every dense model, adapted or not};
+\draw[arr] (fq.east) -- (sys.west|-fq.east);
+\draw[arr] (cs.east) -- (sys.west|-cs.east);
+\draw[arr] (sys.east) -- (p2.west);
+\draw[arr] (p3.east) -- (r3.west);
+\draw[arr] (p2.east) -- (r2.west);
+\draw[arr] (p1.east) -- (r1.west);
+\draw[arr] (r1) -- (f1); \draw[arr] (r2) -- (f2); \draw[arr] (r3) -- (f3);
+\end{tikzpicture}}
+\caption{Overview of the study. Two collections are searched by six systems; every setting is chosen on development data and frozen before a single locked test run; each research question is answered by a dedicated analysis (Section~\ref{sec:results}). The right column previews the main findings.}
+\label{fig:overview}
+\end{figure*}
+Two families of retrievers dominate, and they fail in opposite ways (Fig.~\ref{fig:motivation}). \emph{Lexical} retrieval, typically Okapi BM25 (Best Matching 25) \cite{robertson2009bm25}, scores passages by the query terms they contain. It handles exact names and codes well but misses paraphrases: a user asking whether to ``pay off my house early'' may never see a passage about ``prepaying a mortgage.'' \emph{Dense} retrieval \cite{reimers2019sbert,karpukhin2020dpr} encodes queries and passages as vectors and matches meaning rather than words, but it is unreliable on rare entities and exact identifiers \cite{sciavolino2021entity}. \emph{Hybrid} retrieval fuses both ranked lists \cite{cormack2009rrf,bruch2023fusion}. It is reported to improve average effectiveness and has become common practice in deployed RAG systems.
+
+The difficulty is that the evidence for hybrid retrieval is reported as corpus-level averages. An average hides the distribution: on some queries the hybrid is decisive, and on others it adds index size, latency, and tuning effort for no gain. A team building RAG over its own documents therefore cannot tell in advance whether a hybrid is worth its cost, or whether fine-tuning the dense retriever on its own domain would make the lexical component unnecessary.
+
+\textbf{Objective.} The objective of this project is to explain, query by query, \emph{when} hybrid retrieval helps, \emph{how much} it costs, and \emph{whether} domain adaptation removes the need for it. We address three research questions (RQs):
+\begin{itemize}
+\item \textbf{RQ1.} Does hybrid retrieval outperform BM25 alone and dense retrieval alone, and does cross-encoder reranking add further gains? At what latency and memory cost?
+\item \textbf{RQ2.} Which queries benefit? In particular, does the gain depend on the lexical overlap between a query and its relevant passage, or on whether the query contains an identifier such as a tax form or policy number?
+\item \textbf{RQ3.} Does adapting the dense retriever to the target domain reduce or remove the benefit of the lexical component, and do the findings transfer to a small institutional collection?
+\end{itemize}
+
+\textbf{Contributions.} This paper makes five contributions:
+\begin{enumerate}
+\item A controlled comparison of six retrieval systems on FiQA \cite{maia2018fiqa}, in which every setting is chosen on the development split and the test split is run exactly once, with bootstrap confidence intervals and Holm-corrected paired tests.
+\item A query-level analysis of when the hybrid wins, using overlap groups, an identifier split, and a per-query model of the hybrid's gain with effect sizes.
+\item A transfer study on a newly built collection of 30 California State University, Long Beach (CSULB) policy pages, with two question sets and dense-model domain adaptation.
+\item A quality-versus-cost comparison and an exploratory answer-generation study that connects retrieval quality to RAG answers.
+\item A reproducible code base with frozen configurations, a locked test run, and a live demonstration application.
+\end{enumerate}
+
+Fig.~\ref{fig:overview} summarizes the study design and previews the findings.
+
+\textbf{Organization.} Section~\ref{sec:related} reviews related work and identifies the gap. Section~\ref{sec:methods} describes the data, preprocessing, splits, systems, training, and evaluation. Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} interprets them and lists limitations, and Section~\ref{sec:conclusion} concludes.
+
+%=====================================================================
+\section{Related Work}\label{sec:related}
+%=====================================================================
+\subsection{Lexical and Dense Retrieval}
+BM25 scores documents by term frequency with saturation and document-length normalization, and it remains a strong first-stage ranker \cite{robertson2009bm25}. Sentence-BERT \cite{reimers2019sbert} and Dense Passage Retrieval (DPR) \cite{karpukhin2020dpr} showed that dual encoders trained with in-batch negatives can outperform BM25 on open-domain question answering. Later models improved quality with token-level late interaction (ColBERT \cite{khattab2020colbert}, ColBERTv2 \cite{santhanam2022colbertv2}) or with learned sparse term weights (SPLADE \cite{formal2021splade}). The BGE (BAAI General Embedding) models were introduced with the C-Pack resources \cite{xiao2024cpack}, which, despite the title's focus on Chinese, also released the English BGE models; they are trained with staged contrastive learning, and we use the smallest English model.
+
+\subsection{Where Each Method Fails}
+The BEIR benchmark \cite{thakur2021beir} showed that many neural retrievers fail to beat BM25 outside their training domain and that BM25 followed by a cross-encoder is a robust configuration. Dense retrievers collapse on simple entity-centric questions \cite{sciavolino2021entity}, and fixed-length vectors lose precision on long documents \cite{luan2021sparse}. Chen et al. \cite{chen2022oodhybrid} found that a lexical--dense hybrid stays robust under domain shift where the dense model alone degrades.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.4cm]
+% lanes
+\fill[lane] (-0.35,0.55) rectangle (17.55,2.75);
+\node[lanelab] at (-0.3,2.72) {Offline: indexing and training};
+\fill[lane] (-0.35,-2.95) rectangle (17.55,0.35);
+\node[lanelab] at (-0.3,0.32) {Online: query processing (per query)};
+% offline
+\node[blk, text width=2.0cm] (corpus) at (0.9,1.55) {Collection\\FiQA (57,628) or\\CSULB (364 chunks)};
+\node[blk, text width=2.3cm] (prep) at (3.75,1.55) {Preprocessing\\HTML/URL cleanup,\\dedup., ID normalization};
+\node[blk, text width=2.3cm] (bidx) at (6.95,2.1) {\textcolor{cbm}{\textbf{BM25 index}}\\\texttt{bm25s}, stemmed};
+\node[blk, text width=2.3cm] (emb) at (6.95,1.0) {\textcolor{cde}{\textbf{Passage embeddings}}\\384-d, bge-small};
+\node[blk, text width=2.75cm] (ft) at (10.6,1.55) {Dense-model training\\S3: MNRL on FiQA train\\CSULB: synthetic questions};
+\node[blk, text width=2.6cm] (cfg) at (14.4,1.55) {Dev-set tuning\\$k_1,b$, length, $\alpha$, $n$, $\beta$\\$\rightarrow$ frozen JSON configs};
+\draw[arr] (corpus) -- (prep);
+\draw[arr] (prep.east) -- ++(0.25,0) |- (bidx.west);
+\draw[arr] (prep.east) -- ++(0.25,0) |- (emb.west);
+\draw[arr] (ft.west) -- ++(-0.3,0) |- (emb.east);
+\draw[arr] (ft) -- (cfg);
+% online
+\node[blk, text width=1.55cm, fill=black!4] (q) at (0.9,-1.1) {\textbf{Query}};
+\node[blk, text width=2.3cm] (bm) at (3.85,-0.45) {\textcolor{cbm}{\textbf{S1 BM25}}\\search index, top 100};
+\node[blk, text width=2.3cm] (de) at (3.85,-1.75) {\textcolor{cde}{\textbf{S2 / S3 dense}}\\encode query, search\\embeddings, top 100};
+\node[blk, text width=2.45cm] (fu) at (7.1,-1.1) {\textcolor{chy!80!black}{\textbf{S4$'$ / S4 fusion}}\\min--max normalize,\\$\alpha\hat{s}_d+(1-\alpha)\hat{s}_b$};
+\node[blk, text width=2.45cm] (rr) at (10.35,-1.1) {\textcolor{crr}{\textbf{S5 reranker}}\\cross-encoder on top 20,\\blend with weight $\beta$};
+\node[blk, text width=2.2cm] (gen) at (13.45,-1.1) {Generator$^\ast$\\Qwen2.5-3B-Instruct,\\top-5 passages};
+\node[blk, text width=1.7cm, fill=black!4] (ans) at (16.4,-1.1) {Answer with\\citations};
+\draw[arr] (q.east) -- ++(0.3,0) |- (bm.west);
+\draw[arr] (q.east) -- ++(0.3,0) |- (de.west);
+\draw[arr] (bm.east) -- ++(0.3,0) |- (fu.west);
+\draw[arr] (de.east) -- ++(0.3,0) |- (fu.west);
+\draw[arr] (fu) -- (rr); \draw[arr] (rr) -- (gen); \draw[arr] (gen) -- (ans);
+\draw[arr, dashed] (cfg.south) -- ++(0,-0.95) -| (rr.north);
+\draw[arr, dashed] (cfg.south) -- ++(0,-0.95) -| (fu.north);
+\node[font=\scriptsize, text=black!60, align=right, anchor=south east] at (17.4,-2.9) {Evaluation: nDCG@10, MRR@10, Recall@$k$; bootstrap CIs; paired randomization tests (Holm).\\$^\ast$Generator used only in the answer study.};
+\end{tikzpicture}}
+\caption{System architecture. Offline, each collection is indexed for BM25 and encoded into dense embeddings; dense models are optionally fine-tuned, and all settings are tuned on development data and frozen. Online, S1 and S2/S3 each return 100 passages, S4$'$/S4 fuse them by a convex combination of normalized scores, and S5 reranks the top 20 with a cross-encoder. S1 searches the BM25 index and S2/S3 search the passage embeddings built offline; dashed arrows show frozen settings used at query time.}
+\label{fig:arch}
+\end{figure*}
+\subsection{Fusion and Reranking}
+Reciprocal rank fusion (RRF) \cite{cormack2009rrf} combines ranked lists using only ranks and a fixed constant. Bruch et al. \cite{bruch2023fusion} showed that a convex combination of normalized scores is less sensitive to tuning and often beats RRF. Cross-encoder rerankers such as monoBERT \cite{nogueira2019monobert} and monoT5 \cite{nogueira2020monot5} score each query--passage pair jointly and give large gains over a BM25 first stage, at a cost that grows with the number of candidates.
+
+\subsection{Label-Free Domain Adaptation and RAG Evaluation}
+Ma et al. \cite{ma2021synthetic} trained dense retrievers on questions generated from target-domain passages, and Generative Pseudo Labeling (GPL) \cite{wang2022gpl} added cross-encoder pseudo-labels; neither asks whether the adapted model still needs a lexical partner. RAG answer quality depends on what is retrieved and where it appears in the context \cite{liu2024lost}, and reference-free metrics such as RAGAs \cite{es2024ragas} judge faithfulness to the retrieved passages.
+
+\subsection{Gap Addressed by This Work}
+Table~\ref{tab:related} positions this study. Prior work establishes \emph{that} hybrid retrieval helps on average and \emph{which} fusion function to prefer, but not \emph{which queries} benefit, what the hybrid costs relative to its gain, or whether domain adaptation of the dense retriever removes that benefit. This paper supplies that query-level account on a public benchmark and on a small institutional collection, and follows it through to generated answers.
+
+\begin{table}[!htb]
+\caption{Positioning of This Work Relative to the Closest Prior Studies}
+\label{tab:related}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\columnwidth}>{\raggedright\arraybackslash}p{0.32\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}}
+\toprule
+Study & Main question & Unit of analysis \\
+\midrule
+BEIR \cite{thakur2021beir} & Zero-shot robustness of many retrievers & Dataset averages \\
+Chen et al. \cite{chen2022oodhybrid} & Does a hybrid survive domain shift? & Dataset averages \\
+Bruch et al. \cite{bruch2023fusion} & Which fusion function is best? & Dataset averages \\
+Sciavolino et al. \cite{sciavolino2021entity} & Do dense models fail on entities? & Question templates \\
+Ma et al. \cite{ma2021synthetic}, GPL \cite{wang2022gpl} & Adapting dense models without labels & Dataset averages \\
+\midrule
+\textbf{This work} & When does a hybrid help, at what cost, and does adaptation remove the need? & \textbf{Individual queries}, cost, and RAG answers \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Methods}\label{sec:methods}
+%=====================================================================
+\subsection{System Overview}
+Fig.~\ref{fig:arch} shows the complete system. Offline, each collection is cleaned and indexed twice: once as an inverted index for BM25 and once as dense passage embeddings. Online, a query is sent to both retrievers, their top-100 lists are fused, the fused list is optionally reranked by a cross-encoder, and, in the answer study only, the top five passages are passed to a generator. Every component's settings are chosen on development data before the single test run.
+
+\subsection{Datasets and Access}\label{sec:data}
+Table~\ref{tab:datastats} summarizes both collections.
+
+\begin{table}[!htb]
+\caption{Dataset Statistics After Preprocessing}
+\label{tab:datastats}
+\centering
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+\multicolumn{4}{l}{\textbf{FiQA} (57,628 passages; mean 133, median 91 words)} \\
+ & Train & Dev & Test \\
+\midrule
+Queries & 5,500 & 500 & 648 \\
+Relevance labels & 14,166 & 1,238 & 1,706 \\
+Relevant passages per query & 2.58 & 2.48 & 2.63 \\
+Mean query length (words) & 10.8 & 11.0 & 10.9 \\
+Median query--answer overlap & 0.053 & 0.049 & 0.054 \\
+Queries with an identifier & 721 & 60 & 85 \\
+\midrule
+\multicolumn{4}{l}{\textbf{CSULB} (30 pages; median 1,732 main-content words)} \\
+ & & Dev & Test \\
+\midrule
+Pages & & 8 & 22 \\
+Set A questions (with identifier) & & 19 (2) & 61 (9) \\
+Set B questions (with identifier) & & 32 & 84 (12) \\
+Chunks at 400 tokens (all pages) & & \multicolumn{2}{c}{364} \\
+Synthetic questions (all / dev pages) & & \multicolumn{2}{c}{1,088 / 210} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{FiQA.} We use the BEIR version \cite{thakur2021beir} of FiQA-2018 (Financial Opinion Mining and Question Answering) \cite{maia2018fiqa}: passages from a personal-finance question-answering forum, with 5,500 training, 500 development (dev), and 648 test queries and binary relevance labels. A relevant passage is an answer posted in the same thread as the question. The script \texttt{00\_download\_data.py} downloads the archive from the public BEIR mirror and verifies its MD5 checksum (\texttt{17918ed23cd04fb15047f73e6c3bd9d9}). Fig.~\ref{fig:data} shows two properties that matter for this study: most queries share very few content words with their answer, and passage length is long-tailed.
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_data.png}}
+\caption{FiQA data characteristics. (a) Query--answer content-word overlap (Jaccard) on the test split; dashed lines are the tercile cut-offs fitted on dev (0.036 and 0.068) that define the low, medium, and high groups. (b) Passage length; 11.1\% of all passages exceed 256 words.}
+\label{fig:data}
+\end{figure}
+
+\textbf{CSULB policy pages.} To test transfer, we built a small institutional collection from 30 public pages on \url{www.csulb.edu} covering Student Records, Enrollment Services, Financial Aid, Admissions, and Academic Senate policy statements. Ten pages came from our earlier pilot; the other 20 were chosen from links on those pages. Fig.~\ref{fig:csulbdata} shows the construction pipeline. The crawler (\texttt{csulb\_01\_crawl.py}) checks \texttt{robots.txt} (all 30 pages allowed), waits 2\,s between requests, and saves a dated HTML snapshot with a manifest of URL, fetch time, and SHA-256 hash. Each page is reduced to its main content (on average 27\% of a page is navigation and other boilerplate), split on headings, and then split into overlapping windows of 200, 300, or 400 tokens with a 50-token overlap, each prefixed with its section heading.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[node distance=0.32cm]
+\node[blk, text width=3.3cm] (c1) {Crawl 30 CSULB pages\\robots.txt, 2\,s delay, SHA-256};
+\node[blk, text width=3.3cm, below=of c1] (c2) {Extract main content\\drop navigation (27\%)};
+\node[blk, text width=3.3cm, below=of c2] (c3) {Heading-aware chunking\\200 / 300 / \textbf{400} tokens, 50 overlap};
+\node[blk, text width=3.3cm, below=of c3] (c4) {Page-level split\\8 dev pages / 22 test pages};
+\node[blk, text width=3.0cm, right=0.45cm of c1, fill=cde!8] (a1) {\textbf{Set A} (80 q.)\\LLM reads page text,\\writes 2--3 questions};
+\node[blk, text width=3.0cm, below=0.3cm of a1, fill=chy!10] (b1) {\textbf{Set B} (116 q.)\\Agent A: facts in own words};
+\node[blk, text width=3.0cm, below=0.25cm of b1, fill=chy!10] (b2) {Agent B (never sees pages):\\questions from facts};
+\node[blk, text width=3.0cm, below=0.25cm of b2, fill=chy!10] (b3) {Agent A labels answer quote;\\authors review all test q.};
+\node[blk, text width=6.75cm, anchor=north west, fill=black!4] (lab) at ($(c4.west|-b3.south)+(0,-0.4)$) {\textbf{Labels:} a chunk is relevant if it contains the exact answer quote (valid at every chunk size; every quote verified to lie in a single chunk)};
+\draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3); \draw[arr] (c3) -- (c4);
+\draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
+\draw[arr] (c1) -- (a1);
+\draw[arr] (c1.east) ++(0,-0.1) -- ++(0.2,0) |- (b1.west);
+\draw[arr] (c4) -- (c4|-lab.north);
+\draw[arr] (b3.south) -- (b3|-lab.north);
+\end{tikzpicture}
+\caption{Construction of the CSULB collection and its two question sets. Set~B separates the agent that reads the pages from the agent that writes the questions, so its questions are blind to the page wording.}
+\label{fig:csulbdata}
+\end{figure}
+
+\textbf{CSULB question sets.} Both sets are split by page: questions from 8 pages form the dev split and questions from the other 22 pages form the test split, so no page contributes to both. Every question carries an exact answer quote from its page, and a chunk is labelled relevant if it contains that quote. This keeps labels valid at any chunk size; every quote was verified to lie inside a single chunk at all three sizes.
+
+\emph{Set A (main; 80 questions: 19 dev, 61 test)} was written by an LLM (Claude, Anthropic) that was given the full extracted text of each page and wrote two to three questions per page in everyday student wording, paraphrasing rather than copying and avoiding facts repeated across pages. Because the writer saw the page text, set~A is not blind to the page wording.
+
+\emph{Set B (second set; 116 questions: 32 dev, 84 test)} was generated independently after the main study. It follows the roles of the two-person protocol planned in our proposal, with AI agents in both roles. Agent~A read the pages and wrote 299 facts in its own words. A separate agent~B, given only those summaries and never the pages, wrote four student-style questions per page. Agent~A then labelled each question with the shortest verbatim answer passage and flagged three questions that the page does not answer as written; these were removed. The authors then reviewed all 85 remaining set-B test questions against the pages, checking that each quote answers its question as written, and removed one more (84 kept). Set~B is blind to the page wording but is still AI-written; it is a second question set on the same pages, not an independent collection. The prompts and all intermediate files are released.
+
+\subsection{Preprocessing}
+FiQA passages are cleaned identically for every system. HTML entities are decoded and URLs are replaced with their domain name. Ten exact-duplicate passages are merged, and the kept copy receives the union of both copies' labels, so no label is lost (57,638 $\rightarrow$ 57,628 passages). We flag, but keep, 38 empty passages, 35 passages shorter than five words, and 98 near-duplicate pairs found with MinHash. For BM25 we lowercase, remove English stop words, apply Snowball stemming, and optionally apply identifier (ID) normalization, joining identifier parts so that ``401(k)'' becomes ``401k'' and ``W-2'' becomes ``w2''. Dense queries carry the BGE query-instruction prefix.
+
+\subsection{Data Splits and Experimental Protocol}
+Fig.~\ref{fig:protocol} shows how the splits are used. FiQA's official splits are kept. The training split is used only to fine-tune S3 and to mine hard negatives. The dev split is used for every design choice, listed with its search space in Table~\ref{tab:hyper}. Each chosen setting is written to a JSON file in \texttt{configs/frozen/}. A single script, \texttt{07\_test\_run.py}, refuses to run until every frozen file exists, evaluates every system once on the test split, saves the rankings, and writes a lock file. All later FiQA analyses reuse these saved rankings rather than re-running retrieval. On CSULB, the page-level dev split selects the chunk size and the adaptation checkpoint, and the FiQA fusion setting is reused unchanged.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[node distance=0.3cm]
+\node[blk, text width=1.85cm, fill=black!4] (tr) at (0,0) {\textbf{Train}\\5,500 queries};
+\node[blk, text width=1.85cm, fill=black!4] (dv) at (2.85,0) {\textbf{Dev}\\500 queries};
+\node[blk, text width=1.85cm, fill=black!4] (ts) at (5.7,0) {\textbf{Test}\\648 queries};
+\node[blk, text width=1.85cm, below=0.45cm of tr] (t1) {Fine-tune S3\\(MNRL + BM25\\hard negatives)};
+\node[blk, text width=1.85cm, below=0.45cm of dv] (d1) {Grid search\\for all settings\\(Table~\ref{tab:hyper})};
+\node[blk, text width=1.85cm, below=0.4cm of d1, fill=crr!8] (d2) {Frozen configs\\\texttt{configs/frozen/}};
+\node[blk, text width=1.85cm, below=0.45cm of ts, fill=cbm!10] (t2) {\textbf{Single locked}\\\textbf{test run}\\(\texttt{07\_test\_run})\\+ lock file};
+\node[blk, text width=1.85cm, below=0.4cm of t2] (t3) {Saved rankings\\$\rightarrow$ all analyses};
+\draw[arr] (tr) -- (t1); \draw[arr] (dv) -- (d1); \draw[arr] (d1) -- (d2); \draw[arr] (ts) -- (t2); \draw[arr] (t2) -- (t3);
+\draw[arr] (t1.east) -- (d1.west);
+\draw[arr] (d2.east) -- ++(0.2,0) |- (t2.west);
+\end{tikzpicture}
+\caption{Experimental protocol on FiQA. Training data is used only for fine-tuning, every design choice is made on dev and frozen, and the test split is evaluated exactly once.}
+\label{fig:protocol}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{Settings Tuned on Dev: Search Space and Frozen Value}
+\label{tab:hyper}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.38\columnwidth}>{\raggedright\arraybackslash}p{0.21\columnwidth}}
+\toprule
+Setting & Search space & Frozen \\
+\midrule
+BM25 $k_1$, $b$, ID normalization & $k_1\in\{0.9,1.2,1.5,2.0\}$, $b\in\{0.5,0.75,0.9\}$, on/off (24) & 0.9, 0.75, on \\
+Dense max. length & \{256, 512\} tokens & 512 \\
+S3 learning rate, epoch & $\{2,1\}\times10^{-5}$, epochs 1--3 & $1\times10^{-5}$, ep.\ 2 \\
+Fusion method & convex $\alpha\in\{0,0.1,\dots,1\}$; RRF $k\in\{10,20,60,100\}$, $w\in\{0.5,\dots,0.9\}$ & convex; $\alpha$=0.6 (S4), 0.7 (S4$'$) \\
+Reranker depth, blend & $n\in\{10,20,50,100\}$, $\beta\in\{0,0.1,\dots,0.9\}$ & $n$=20, $\beta$=0.7 \\
+Overlap terciles & dev quantiles & 0.036, 0.068 \\
+CSULB chunk size & \{200, 300, 400\} tokens & 400 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Retrieval Systems}
+We compare six systems (Fig.~\ref{fig:arch}).
+
+\textbf{S1 (BM25).} We use \texttt{bm25s} \cite{lu2024bm25s}. For query $q$ and passage $d$, BM25 weights each query term $t$ by its inverse document frequency (IDF), which is higher for rarer terms:
+\begin{equation}
+\mathrm{BM25}(q,d)=\sum_{t\in q}\mathrm{IDF}(t)\,\frac{f(t,d)\,(k_1+1)}{f(t,d)+k_1\!\left(1-b+b\,\frac{|d|}{\mathrm{avgdl}}\right)},
+\end{equation}
+where $f(t,d)$ is the frequency of term $t$ in $d$, $|d|$ is the passage length, and avgdl is the average passage length. Parameters $k_1$ and $b$ control term-frequency saturation and length normalization.
+
+\textbf{S2 (dense, pretrained).} \texttt{BAAI/bge-small-en-v1.5}, the small English BGE model \cite{xiao2024cpack,bge2023card}, has 33M parameters and produces 384-dimensional embeddings. Passages are ranked by cosine similarity $s_{\text{dense}}(q,d)=\cos(\mathbf{e}_q,\mathbf{e}_d)$ with exact (brute-force) search over cached embeddings.
+
+\textbf{S3 (dense, fine-tuned).} S2 fine-tuned on FiQA training queries (Section~\ref{sec:training}).
+
+\textbf{S4$'$ and S4 (hybrids).} S4$'$ fuses S1 with S2, and S4, the main system, fuses S1 with S3. Each retriever returns its top 100 passages, and its scores are min--max normalized per query, $\hat{s}(d)=(s(d)-s_{\min})/(s_{\max}-s_{\min})$. The fused score is the convex combination \cite{bruch2023fusion}
+\begin{equation}
+s_{\text{hyb}}(d)=\alpha\,\hat{s}_{\text{dense}}(d)+(1-\alpha)\,\hat{s}_{\text{BM25}}(d),\label{eq:fusion}
+\end{equation}
+where a passage missing from one list receives 0 for that list. We compared this with RRF \cite{cormack2009rrf}, $s_{\text{RRF}}(d)=w/(k+r_{\text{dense}}(d))+(1-w)/(k+r_{\text{BM25}}(d))$ with ranks $r$, and froze the better method on dev.
+
+\textbf{S5 (full pipeline).} The cross-encoder \texttt{ms-marco-MiniLM-L-6-v2}, trained on MS MARCO \cite{nguyen2016msmarco}, rescores the top S4 passages. Plain reranking of all 100 candidates lowered dev nDCG@10 (0.372 vs.\ 0.439 for S4), so we tuned, on dev only, a depth $n$ and a blend weight $\beta$:
+\begin{equation}
+s_{\text{S5}}(d)=\beta\,\hat{s}_{\text{S4}}(d)+(1-\beta)\,\hat{s}_{\text{CE}}(d),\qquad d\in\text{top-}n,
+\end{equation}
+where $\hat{s}_{\text{CE}}$ is the cross-encoder (CE) score, with both scores min--max normalized over the top $n$. Passages below depth $n$ keep their S4 order, so Recall@100 is unchanged.
+
+\subsection{Training and Implementation Details}\label{sec:training}
+\textbf{S3 fine-tuning.} S3 is trained with the Multiple Negatives Ranking Loss (MNRL) \cite{henderson2017mnrl,karpukhin2020dpr}. For a batch of $B$ query--passage pairs $(q_i,p_i)$, each with one hard negative $n_i$,
+\begin{equation}
+\mathcal{L}=-\frac{1}{B}\sum_{i=1}^{B}\log\frac{e^{\lambda\cos(q_i,p_i)}}{\sum_{j=1}^{B}\left(e^{\lambda\cos(q_i,p_j)}+e^{\lambda\cos(q_i,n_j)}\right)},
+\end{equation}
+with scale $\lambda=20$, so the other passages in a batch act as negatives. Each hard negative is drawn from the query's BM25 ranks 10--50, excluding labelled passages and their near-duplicates to avoid training on likely false negatives. This gives 14,166 training triples. A no-duplicates batch sampler keeps the same query or passage from appearing twice in a batch. We use batch size 32, 3 epochs, 10\% linear warm-up, maximum length 512 tokens, and seed 42, and keep the checkpoint with the best dev nDCG@10.
+
+To fit a batch of 32 at 512 tokens on a laptop GPU (Apple silicon, 20\,GB limit), we use the cached form of the same loss (GradCache) \cite{gao2021gradcache}, which computes identical gradients in mini-batches of 8. Attention-probability dropout is disabled because the GPU's fused attention kernel does not support it. Because the planned learning rate of $2\times10^{-5}$ lowered dev scores, we also trained with $1\times10^{-5}$, a mitigation planned in our risk register, and kept the best of all six epoch checkpoints on dev.
+
+\textbf{CSULB adaptation (RQ3).} A separate copy of S2 is adapted with synthetic questions \cite{ma2021synthetic,wang2022gpl}. A T5 query generator \cite{raffel2020t5,nogueira2019doc2query} (\texttt{BeIR/query-gen-msmarco-t5-base-v1}, nucleus sampling with $p=0.95$) produces three questions per chunk, giving 1,088 after removing repeats. The model is trained with the same loss for 3 epochs, and the checkpoint is chosen on set-A dev questions. The synthetic questions were generated from \emph{all} 364 chunks, including pages that hold test questions; no LLM-written test question or label was used for training. Because this gives the adapted model extra exposure to test pages, we also trained a second copy on synthetic questions from the 8 dev pages only (210 questions) as a post hoc sensitivity check.
+
+\textbf{Software and hardware.} All code is Python 3.11 with PyTorch, \texttt{sentence-transformers} 3, \texttt{transformers}, \texttt{bm25s}, PyStemmer, \texttt{datasketch} (MinHash), \texttt{statsmodels}, and \texttt{gradio} for the demonstration. Experiments ran on an Apple-silicon laptop using the PyTorch Metal Performance Shaders (MPS) backend; the code also runs unchanged on a CUDA GPU.
+
+\subsection{Evaluation Metrics and Statistical Tests}
+The primary metric is normalized discounted cumulative gain at rank 10 (nDCG@10), the standard BEIR metric. With binary relevance $\mathrm{rel}_i\in\{0,1\}$ at rank $i$,
+\begin{equation}
+\mathrm{nDCG@10}=\frac{1}{\mathrm{IDCG@10}}\sum_{i=1}^{10}\frac{\mathrm{rel}_i}{\log_2(i+1)},
+\end{equation}
+where IDCG@10 is the value for an ideal ranking. We also report mean reciprocal rank (MRR@10) and Recall@10 and Recall@100 (R@10, R@100), the share of relevant passages retrieved in the top 10 or 100.
+
+nDCG@10 and its per-system differences are reported with 95\% bootstrap confidence intervals (CIs) over queries (1,000 resamples) \cite{efron1993bootstrap}. Differences in answer accuracy use 10,000 resamples, answer-accuracy rates use 95\% Wilson intervals \cite{wilson1927}, and latency is reported as the median and 95th percentile (p95) over queries. Paired differences use a two-sided randomization (sign-flip) test with 10,000 permutations \cite{smucker2007significance}. Table~\ref{tab:families} lists each family of tests and its Holm correction \cite{holm1979}.
+
+\begin{table}[!htb]
+\caption{Families of Significance Tests and Their Correction}
+\label{tab:families}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lll}
+\toprule
+Family & Tests & Correction \\
+\midrule
+FiQA, planned & S4/S1, S3/S2, S4/S4$'$, S5/S4 & Holm over 4 \\
+FiQA, with exploratory\post & the 4 above + S4/S2 & Holm over 5 \\
+CSULB set A & hybrid vs.\ its dense model, 3 models & Holm over 3 \\
+CSULB set B\post & hybrid vs.\ its dense model, 4 models & Holm over 4 \\
+Answer correctness\post & 3 pairs per question set & unadjusted \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\textbf{Planned vs.\ exploratory.} Analyses designed after the original test results had been seen are marked \post\ in tables and are \emph{exploratory}: the S4 vs.\ S2 comparison, the per-query gain model, the cost measurement, the dev-pages-only adaptation, CSULB set~B, and the answer-generation study. Only the four planned FiQA comparisons (S4/S1, S3/S2, S4/S4$'$, S5/S4) and the original set-A CSULB run are confirmatory.
+
+\subsection{Query-Level Analysis (RQ2)}
+Lexical overlap is the Jaccard similarity of content words (stop words removed) between a query and its best relevant passage. FiQA queries are grouped into terciles with cut-offs fitted on dev (0.036 and 0.068) and applied unchanged to test (203/208/237 queries). A pattern match flags the 85 test queries that contain an identifier (tax forms, account types, tickers). The planned analysis is a logistic model of whether BM25 or S4 beats S3 on a query (nDCG@10 strictly higher; 28.7\% of queries). As a post hoc refinement, we model the hybrid's gain directly: the per-query difference $\Delta_q=\mathrm{nDCG@10}_{\text{S4}}(q)-\mathrm{nDCG@10}_{\text{S2}}(q)$ is regressed on standardized overlap, identifier presence, log relevant-passage length, and query length, with 95\% bootstrap CIs on the coefficients and heteroskedasticity-robust (HC3) $p$-values.
+
+\subsection{Answer Generation (Exploratory)}\label{sec:rag}
+To connect retrieval to RAG answers, a fixed generator, Qwen2.5-3B-Instruct \cite{qwen2024}, answers each CSULB test question with greedy decoding, the same prompt, and the top five passages from each of five conditions: no passages (closed book), BM25, dense (S2), hybrid (BM25+S2), and the gold chunk alone (oracle). The prompt asks for an answer of at most three sentences that cites passage numbers, or an exact abstention phrase. An LLM judge (Claude) labelled every answer with the condition hidden. An answer is \emph{correct} if it states the fact in the reference quote (the key value, rule, or yes/no conclusion) without contradicting it. Abstentions count as incorrect, including answers that abstain and then hedge with a guess. On a random sample of 40 answered set-A rows, the judge also labelled whether every claim is \emph{supported} by the cited passages.
+
+After 12 of 305 set-A labels were found to have been mis-entered and corrected, we ran a consistency check on both sets that flagged two kinds of rows for re-reading: (i) abstentions labelled correct, which the rule forbids, and (ii) answers that cite a gold chunk but were labelled incorrect. All 35 flagged rows were re-read: one hedged closed-book abstention was relabelled incorrect, and the other 34 labels were confirmed. Differences in accuracy are tested with a paired randomization test and an exact McNemar test.
+
+\subsection{Label Audit and Judge Agreement}
+FiQA labels are incomplete, because only answers posted in the same thread are marked relevant. For 30 random dev queries we exported the top two unlabelled passages of BM25 and of S2 (120 rows), shuffled them with the system hidden, and judged whether each answers the question. A second, independent LLM judge, blind to the first judge's labels and to system names, relabelled 30 audit rows and 50 generated answers; we report Cohen's $\kappa$ \cite{cohen1960kappa}. Finally, the authors verified the same 50 answer judgments and 30 audit labels row by row and applied their corrections. Because the authors could see the AI labels, we report this as verification, not as independent annotation.
+
+\begin{figure*}[!t]
+\centerline{\includegraphics[width=\textwidth]{figures/fig_dev_tuning.png}}
+\caption{FiQA dev-set tuning. (a) nDCG@10 of convex fusion as the dense weight $\alpha$ varies; dotted lines mark the best RRF setting for each hybrid. (b) Reranker depth $n$ and blend weight $\beta$; $\beta=0$ is pure cross-encoder reranking, and the frozen setting is top~20 with $\beta=0.7$. (c) S3 fine-tuning: no checkpoint at either learning rate exceeds the pretrained model (dashed).}
+\label{fig:dev}
+\end{figure*}
+\subsection{Cost Measurement}
+Latency is the wall time per query over 200 FiQA dev queries, run one query at a time after warm-up on the laptop GPU with nothing else running. BM25 time covers query tokenization and top-100 retrieval; dense time covers query encoding and exact search; hybrid time is BM25 + dense + fusion; and S5 adds cross-encoder scoring of 20 candidates and blending. Model loading and the one-time corpus encoding are excluded and reported separately.
+
+\subsection{Reproducibility}
+Table~\ref{tab:repro} maps each stage to the script that runs it and the file it writes. The code is available at \repourl. It includes the frozen configurations (\texttt{configs/frozen/*.json}), the saved test rankings (\texttt{results/runs/}), and every result table (\texttt{results/tables/}). Its \texttt{README.md} lists prerequisites and setup (Python 3.11; \texttt{pip install -r requirements.txt}). The scripts in \texttt{scripts/} are run in numerical order (\texttt{00\_download\_data.py} to \texttt{12\_cost\_quality.py}, then \texttt{csulb\_01} to \texttt{csulb\_07}); \texttt{07\_test\_run.py} reads only the frozen files and refuses to run if any is missing. The demonstration (\texttt{demo/app.py}) shows S1--S5 side by side on FiQA dev examples and BM25, dense, and hybrid results on CSULB.
+
+\begin{table}[!htb]
+\caption{Pipeline Stages, Scripts, and Main Outputs}
+\label{tab:repro}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}}
+\toprule
+Stage & Script(s) & Main output \\
+\midrule
+Download, preprocess & \texttt{00}, \texttt{01\_prepare\_data} & processed corpus, query features \\
+Tune S1, S2 on dev & \texttt{02\_bm25\_dev}, \texttt{03\_dense\_dev} & \texttt{bm25.json}, \texttt{dense\_s2.json} \\
+Train S3 & \texttt{04\_finetune\_s3} & model, \texttt{dense\_s3.json} \\
+Tune fusion, reranker & \texttt{05\_fusion\_dev}, \texttt{06\_rerank\_dev} & \texttt{fusion\_s4.json}, \texttt{rerank.json} \\
+Locked test run & \texttt{07\_test\_run} & test results, significance, lock \\
+Analyses & \texttt{08}--\texttt{12} & RQ2 tables, audit, cost \\
+CSULB & \texttt{csulb\_01}--\texttt{07} & crawl, chunks, adaptation, results \\
+Figures & \texttt{make\_figures.py} & all data figures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Results}\label{sec:results}
+%=====================================================================
+This section first reports the choices made on the development data and then the test evidence for each research question; Section~\ref{sec:discussion} collects and interprets the findings.
+
+\subsection{Development-Set Choices}
+Fig.~\ref{fig:dev} shows the three most consequential dev-set choices. BM25 with $k_1=0.9$, $b=0.75$, and identifier normalization scored best (nDCG@10 0.267 vs.\ 0.263 with the default $k_1=1.2$, $b=0.75$); normalization raised the score on the 60 dev identifier queries from 0.352 to 0.367. A 512-token dense input beat 256 tokens (0.409 vs.\ 0.398), consistent with 31.6\% of relevant passages exceeding 256 tokens. Convex fusion beat the best RRF setting for both hybrids (Fig.~\ref{fig:dev}a), peaking at $\alpha=0.6$ for S4 (0.439) and $\alpha=0.7$ for S4$'$ (0.421); both peaks give the dense side more weight but still need BM25. The reranker works best when it reranks only the top 20 and keeps 70\% of the hybrid score (Fig.~\ref{fig:dev}b); with $\beta=0$ (pure reranking), every depth falls below S4. No S3 epoch at either learning rate beat the pretrained model (Fig.~\ref{fig:dev}c), and the frozen S3 is 0.002 below S2. On CSULB, 400-token chunks gave the best mean dev Recall@10 (0.684). Table~\ref{tab:dev} lists dev scores for the frozen settings.
+
+\begin{table}[!htb]
+\caption{FiQA Dev Results (500 Queries) for the Frozen Settings}
+\label{tab:dev}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+System & nDCG@10 & MRR@10 & R@100 \\
+\midrule
+S1 BM25 & 0.267 & 0.326 & 0.533 \\
+S2 Dense & 0.409 & 0.488 & 0.708 \\
+S3 Dense, fine-tuned & 0.406 & 0.491 & 0.725 \\
+S4$'$ Hybrid (S1+S2) & 0.421 & 0.504 & 0.692 \\
+S4 Hybrid (S1+S3) & 0.439 & 0.524 & 0.726 \\
+S5 (top 20, $\beta$=0.7) & \textbf{0.448} & \textbf{0.532} & \textbf{0.726} \\
+\quad plain rerank of top 100 & 0.372 & 0.443 & 0.726 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ1: FiQA Test Results}
+Table~\ref{tab:test} and Fig.~\ref{fig:test} report the single locked test run. Dense retrieval beats BM25 by a wide margin, both hybrids beat both single retrievers, and the tuned reranker gives the best system, S5, at 0.430. Table~\ref{tab:sig} gives the paired tests. The main hybrid S4 beats BM25 by 0.171 and pretrained dense retrieval by 0.019 (exploratory, Holm $p=0.018$), and reranking adds 0.010 ($p=0.003$). The S5 and S4 CIs overlap even though the paired test is significant; the paired test is the appropriate comparison because it uses the per-query differences. Fine-tuning did not help: S3 is not better than S2, and S4 is not significantly better than S4$'$. Removing queries whose labelled answer is an empty passage changes no score by more than 0.001. Our BM25 test score (0.250) is close to the published BEIR value for FiQA (0.236) \cite{thakur2021beir}, which supports the correctness of our pipeline.
+
+\begin{table}[!htb]
+\caption{FiQA Test Results (648 Queries, Single Locked Run), With 95\% Bootstrap CI for nDCG@10}
+\label{tab:test}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+System & nDCG@10 & 95\% CI & MRR@10 & R@10 & R@100 \\
+\midrule
+S1 BM25 & 0.250 & [0.227, 0.274] & 0.311 & 0.313 & 0.550 \\
+S2 Dense & 0.402 & [0.373, 0.429] & 0.487 & 0.463 & 0.696 \\
+S3 Dense, fine-tuned & 0.397 & [0.370, 0.426] & 0.476 & 0.462 & 0.714 \\
+S4$'$ Hybrid (S1+S2) & 0.417 & [0.389, 0.446] & 0.498 & 0.481 & 0.699 \\
+S4 Hybrid (S1+S3) & 0.421 & [0.394, 0.449] & 0.505 & 0.481 & 0.724 \\
+S5 S4 + reranker & \textbf{0.430} & [0.403, 0.458] & \textbf{0.515} & \textbf{0.492} & \textbf{0.724} \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_test_results.png}}
+\caption{FiQA test nDCG@10 for all six systems with 95\% bootstrap CIs. Colours mark the system family: BM25 (orange), dense (blue), hybrid (green), and reranked hybrid (purple).}
+\label{fig:test}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{Paired Randomization Tests on FiQA Test: nDCG@10 Difference, 95\% CI of the Difference, and Holm-Adjusted $p$ Over the 4 Planned Tests and Over All 5}
+\label{tab:sig}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llcccc}
+\toprule
+Comparison & Kind & $\Delta$ & 95\% CI & $p_{\text{Holm,4}}$ & $p_{\text{Holm,5}}$ \\
+\midrule
+S4 vs.\ S1 & planned & $+0.171$ & [0.152, 0.191] & 0.0004 & 0.0005 \\
+S3 vs.\ S2 & planned & $-0.005$ & [$-0.019$, 0.009] & 1.0 & 1.0 \\
+S4 vs.\ S4$'$ & planned & $+0.004$ & [$-0.008$, 0.015] & 1.0 & 1.0 \\
+S5 vs.\ S4 & planned & $+0.010$ & [0.004, 0.016] & 0.003 & 0.004 \\
+S4 vs.\ S2\post & exploratory & $+0.019$ & [0.005, 0.032] & -- & 0.018 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{RQ1: Quality Versus Cost}
+Table~\ref{tab:cost} and Fig.~\ref{fig:cost} put quality next to cost. The hybrid is almost free at query time: it adds under 1\,ms (10.6 vs.\ 9.8\,ms) to dense search and a 30\,MB keyword index, which is built in 4\,s compared with about 10 minutes to encode the corpus. The reranker is the expensive step: it raises the median latency from 10.6 to 134\,ms (about 13$\times$) and the model memory from 133 to 224\,MB for $+0.010$ nDCG@10.
+
+\begin{table}[!htb]
+\caption{Quality vs.\ Cost\post: Median and p95 Latency per Query (200 Dev Queries, Apple-Silicon GPU), Index Size (MB), One-Time Build Time (s), and Query-Time Model Memory (MB, float32)}
+\label{tab:cost}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccccc}
+\toprule
+System & nDCG@10 & Median & p95 & Index & Build & Model \\
+ & & ms & ms & MB & s & MB \\
+\midrule
+S1 BM25 & 0.250 & 0.7 & 1.1 & 30 & 4 & -- \\
+S2 Dense & 0.402 & 10.0 & 14.4 & 89 & 584 & 133 \\
+S3 Dense-FT & 0.397 & 9.8 & 11.6 & 89 & 584 & 133 \\
+S4$'$ Hybrid & 0.417 & 10.8 & 15.6 & 118 & 587 & 133 \\
+S4 Hybrid & 0.421 & 10.6 & 12.8 & 118 & 587 & 133 \\
+S5 Reranked & 0.430 & 134.2 & 143.4 & 118 & 587 & 224 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_cost.png}}
+\caption{Quality vs.\ cost\post. FiQA test nDCG@10 against median latency per query (log scale; whisker to p95). The hybrids sit at the dense retriever's latency; the reranker buys $+0.010$ for about 13$\times$ the latency.}
+\label{fig:cost}
+\end{figure}
+
+\subsection{RQ2: Which Queries Benefit}
+Fig.~\ref{fig:rq2} splits test results by overlap tercile. All systems score higher as overlap rises, and the hybrid's advantage over pretrained dense retrieval grows with it: the gain is slightly negative in the low-overlap group ($-0.009$, CI includes 0), $+0.016$ in the medium group, and $+0.045$ [0.024, 0.067] in the high group. Most queries are unchanged by fusion: in the low group the hybrid helps 15.8\% of queries and hurts 17.2\%, while in the high group it helps 39.2\% and hurts 21.5\%. High-overlap queries also have shorter relevant passages (median 134 vs.\ 185 words).
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_rq2_overlap.png}}
+\caption{RQ2 on FiQA test. (a) nDCG@10 by tercile of query--answer content-word overlap (cut-offs fitted on dev). (b) Mean per-query gain of the hybrid S4 over pretrained dense retrieval S2\post. Error bars are 95\% bootstrap CIs.}
+\label{fig:rq2}
+\end{figure}
+
+Table~\ref{tab:gainreg} models the gain per query. On FiQA, each standard deviation (SD) of overlap adds 0.016 to the hybrid's gain, while identifier queries gain 0.061 \emph{less}; passage length and query length have no effect once overlap is included. The planned logistic model agrees on overlap (odds ratio (OR) 1.51 per SD [1.25, 1.82], $p<0.001$) but also finds that longer relevant passages raise the odds that BM25 or the hybrid beats S3 (OR 1.48 [1.22, 1.80]); identifier presence (OR 0.91 [0.76, 1.10]) and query length (OR 0.97 [0.81, 1.15]) do not. On CSULB, no predictor explains the gain on either question set: the hybrid's advantage is a roughly constant $+0.09$ across questions (intercepts 0.095 and 0.092).
+
+\begin{table}[!htb]
+\caption{Linear Model of the Per-Query Hybrid Gain Over Pretrained Dense Retrieval\post: Coefficient in nDCG@10 per 1 SD (Identifier: 0/1) With 95\% Bootstrap CI}
+\label{tab:gainreg}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+Predictor & FiQA & CSULB A & CSULB B \\
+ & ($n$=648) & ($n$=61) & ($n$=84) \\
+\midrule
+Intercept & \begin{tabular}[t]{@{}c@{}}0.027\\{\scriptsize [0.013, 0.041]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}0.095\\{\scriptsize [0.027, 0.174]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}0.092\\{\scriptsize [0.044, 0.140]}\end{tabular} \\[2pt]
+Overlap (Jaccard) & \begin{tabular}[t]{@{}c@{}}\textbf{0.016}\\{\scriptsize [0.003, 0.032]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}0.025\\{\scriptsize [$-0.045$, 0.103]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.002$\\{\scriptsize [$-0.072$, 0.110]}\end{tabular} \\[2pt]
+Identifier & \begin{tabular}[t]{@{}c@{}}$\mathbf{-0.061}$\\{\scriptsize [$-0.117$, $-0.018$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.048$\\{\scriptsize [$-0.231$, 0.129]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.014$\\{\scriptsize [$-0.111$, 0.073]}\end{tabular} \\[2pt]
+log passage length & \begin{tabular}[t]{@{}c@{}}0.002\\{\scriptsize [$-0.011$, 0.014]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}0.064\\{\scriptsize [$-0.025$, 0.152]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.015$\\{\scriptsize [$-0.094$, 0.089]}\end{tabular} \\[2pt]
+Query length & \begin{tabular}[t]{@{}c@{}}0.004\\{\scriptsize [$-0.011$, 0.020]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.020$\\{\scriptsize [$-0.097$, 0.058]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}0.006\\{\scriptsize [$-0.040$, 0.053]}\end{tabular} \\[2pt]
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+Identifier queries did not favour BM25 on FiQA (Fig.~\ref{fig:ident}): on the 85 identifier test queries, pretrained dense retrieval scores 0.475, above S4 (0.439) and BM25 (0.335), although the CIs are wide. On CSULB the pattern reverses: BM25 scores 0.835 vs.\ 0.703 for dense on set~A's nine identifier questions and 0.857 vs.\ 0.827 on set~B's twelve. With so few questions this is an observation about this small collection, not a general result about policy identifiers.
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_identifier.png}}
+\caption{FiQA test nDCG@10 for queries with and without an identifier (e.g., ``401k'', ``W-2'', tickers), with 95\% bootstrap CIs. Identifier queries do not favour BM25 on FiQA.}
+\label{fig:ident}
+\end{figure}
+
+\subsection{RQ3: Domain Adaptation and Transfer to CSULB}
+On FiQA, in-domain fine-tuning did not improve the dense model (Table~\ref{tab:sig}), so it cannot have removed BM25's contribution there. Fig.~\ref{fig:csulb} and Table~\ref{tab:csulb} show the CSULB results on both question sets. In every combination the hybrid beats its own dense component, by 0.088--0.115 on set~A (Holm $p\le0.012$ over 3 tests) and by 0.090--0.143 on set~B (Holm $p=0.0004$ over 4 tests). These gains are four to seven times the FiQA gain. Adaptation on all pages raised dev nDCG@10 from 0.531 to 0.555 but did not improve the dense model on test, and the hybrid's gain over the adapted model stayed as large ($+0.111$ and $+0.108$). The dev-pages-only model, which never trained on a test page, gave a similar gain ($+0.095$ and $+0.105$). With only 210 training questions, however, it barely moved from the pretrained model (0.667 vs.\ 0.665 on set~A). It therefore addresses the test-page exposure concern for a weak adaptation; it does not show what a stronger adaptation trained without test pages would do.
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_csulb.png}}
+\caption{CSULB test nDCG@10 for each dense model alone (blue) and in a hybrid with BM25 (green), with 95\% bootstrap CIs; the dashed line is BM25 alone. $\Delta$ is the hybrid's gain over its own dense model. (a) Set~A. (b) Set~B\post, written blind to the page wording. The hybrid wins in every pairing, including after domain adaptation.}
+\label{fig:csulb}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{CSULB Test Results (nDCG@10). $\Delta$: Hybrid Minus Its Own Dense Model, With 95\% Bootstrap CI and Holm-Adjusted Paired Randomization $p$ (Over 3 Models on Set A, 4 on Set B)}
+\label{tab:csulb}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Dense model & Dense & Hybrid & $\Delta$ [95\% CI] & $p_{\text{Holm}}$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Set A: 61 test questions (BM25 alone 0.609)}} \\
+S2 pretrained & 0.665 & 0.753 & $+0.088$ [0.023, 0.158] & 0.012 \\
+S3 FiQA fine-tuned & 0.645 & \textbf{0.760} & $+0.115$ [0.054, 0.180] & 0.005 \\
+Adapted, all pages & 0.645 & 0.756 & $+0.111$ [0.045, 0.181] & 0.006 \\
+Adapted, dev pages only\post & 0.667 & 0.761 & $+0.095$ [0.034, 0.160] & -- \\
+\midrule
+\multicolumn{5}{l}{\emph{Set B\post: 84 test questions, independently AI-generated (BM25 alone 0.664)}} \\
+S2 pretrained & 0.697 & 0.787 & $+0.090$ [0.047, 0.130] & 0.0004 \\
+S3 FiQA fine-tuned & 0.618 & 0.761 & $+0.143$ [0.089, 0.194] & 0.0004 \\
+Adapted, all pages & 0.695 & \textbf{0.803} & $+0.108$ [0.055, 0.161] & 0.0004 \\
+Adapted, dev pages only & 0.695 & 0.800 & $+0.105$ [0.061, 0.150] & 0.0004 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Answer Generation (Exploratory)}
+Fig.~\ref{fig:rag} and Table~\ref{tab:rag} show the answer study. Retrieval matters a great deal: closed-book answers are never correct (0.0\% on both sets), and giving the generator only the gold chunk lifts correctness to 90.2\% on set~A. Among retrieval conditions, the hybrid most often puts the gold chunk in the context (85.2\% and 89.3\%) and has the highest observed accuracy on both sets (70.5\% and 70.2\%, against 67.2\% and 64.3\% for dense and 57.4\% and 64.3\% for BM25).
+
+\begin{figure}[!htb]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_rag.png}}
+\caption{Answer correctness on CSULB test\post\ with 95\% Wilson CIs, for a fixed generator (Qwen2.5-3B-Instruct) given no passages, the top five passages from each retriever, or the gold chunk alone (oracle).}
+\label{fig:rag}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{Answer Generation on CSULB Test\post: Gold Chunk in the Top-5 Context, Correct Answers With 95\% Wilson CI, Abstentions, and Answers Citing a Gold Chunk (\%)}
+\label{tab:rag}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc|cccc}
+\toprule
+& \multicolumn{4}{c|}{Set A (61)} & \multicolumn{4}{c}{Set B (84)} \\
+Condition & Gold & Correct & Abst. & Cites & Gold & Correct & Abst. & Cites \\
+\midrule
+Closed book & -- & 0.0 [0, 6] & 98.4 & -- & -- & 0.0 [0, 4] & 96.4 & -- \\
+BM25 & 77.0 & 57.4 [45, 69] & 29.5 & 57.4 & 78.6 & 64.3 [54, 74] & 23.8 & 56.0 \\
+Dense (S2) & 78.7 & 67.2 [55, 78] & 23.0 & 54.1 & 79.8 & 64.3 [54, 74] & 17.9 & 56.0 \\
+Hybrid & 85.2 & \textbf{70.5} [58, 80] & 23.0 & 50.8 & 89.3 & \textbf{70.2} [60, 79] & 16.7 & 56.0 \\
+Oracle (gold only) & 100 & 90.2 [80, 95] & 3.3 & 77.0 & 100 & 75.0 [65, 83] & 19.0 & 65.5 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[b]{0.465\textwidth}\centering
+\includegraphics[height=5.05cm]{figures/fig_demo_home.png}\\[2pt]
+{\footnotesize (a) FiQA tab: free-text search and example questions grouped by outcome}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.515\textwidth}\centering
+\includegraphics[height=5.05cm]{figures/fig_demo_csulb.png}\\[2pt]
+{\footnotesize (b) CSULB question: each system's top five, correct passage ticked}
+\end{minipage}
+\caption{Demonstration application. (a) The FiQA tab searches all 57,638 passages and offers dev-set examples where the hybrid wins, dense wins, the query contains a code, or the reranker helps. (b) A CSULB dev question (``If I pay for a semester myself or take a semester off, will my aid come back?''): both dense models miss the answer in their top five, while BM25 and both hybrids rank the correct financial-aid passage first.}
+\label{fig:demo}
+\end{figure*}
+
+None of these differences is significant (Table~\ref{tab:ragsig}). The largest, hybrid vs.\ BM25 on set~A ($+0.131$), rests on only the 16 questions where the two conditions disagree (12 to 4); its 95\% CI reaches 0, and both tests give $p\approx0.08$. These results describe what we observed with one generator; they are not evidence that the hybrid reliably improves answer accuracy. On set~B even the oracle reaches only 75.0\%, which shows the 3B generator's own limits. Citation support was labelled for a random sample of 40 answered set-A rows: 33 (82.5\%) were fully supported by their cited passages, and the failures were answers without citations, added claims, and one answer that contradicted its passage.
+
+\begin{table}[!htb]
+\caption{Paired Differences in Answer Correctness\post: Mean Difference With 95\% Bootstrap CI, Questions Won by Each Side, and Unadjusted $p$ From the Randomization (R) and Exact McNemar (M) Tests}
+\label{tab:ragsig}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llcccc}
+\toprule
+Set & Comparison & $\Delta$ [95\% CI] & Wins & $p_R$ & $p_M$ \\
+\midrule
+A ($n$=61) & Hybrid vs.\ dense & $+0.033$ [$-0.066$, 0.131] & 6 / 4 & 0.76 & 0.75 \\
+ & Hybrid vs.\ BM25 & $+0.131$ [0.000, 0.262] & 12 / 4 & 0.08 & 0.08 \\
+ & Dense vs.\ BM25 & $+0.098$ [$-0.033$, 0.230] & 11 / 5 & 0.21 & 0.21 \\
+\midrule
+B ($n$=84) & Hybrid vs.\ dense & $+0.060$ [$-0.036$, 0.155] & 10 / 5 & 0.30 & 0.30 \\
+ & Hybrid vs.\ BM25 & $+0.060$ [$-0.036$, 0.155] & 11 / 6 & 0.33 & 0.33 \\
+ & Dense vs.\ BM25 & $0.000$ [$-0.107$, 0.095] & 9 / 9 & 1.00 & 1.00 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Label Audit and Judge Agreement}
+Of the top-ranked passages that carry no FiQA label, 55\% of the dense retriever's (33 of 60) and 32\% of BM25's (19 of 60) actually answer the question, so the missing labels under-credit dense retrieval more than BM25. The second LLM judge agreed with the first on all 50 answer-correctness labels ($\kappa=1.00$) and on 25 of 30 audit rows ($\kappa=0.67$). In the authors' verification, all 50 answer-correctness labels were confirmed; support was added for 21 more answers (18 supported, 3 not); and 25 of 30 audit labels were confirmed while 5 were corrected from relevant to not relevant, which the audit rates above include.
+
+\begin{table*}[!t]
+\caption{Summary of Findings. Status: \emph{planned} = specified before the locked test run (confirmatory); \emph{exploratory} = added afterwards (\post)}
+\label{tab:summary}
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.045\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}}
+\toprule
+RQ & Finding & Key evidence & Status \\
+\midrule
+RQ1 & The hybrid beats BM25 by a wide margin on FiQA & S4 vs.\ S1: $+0.171$ nDCG@10, Holm $p<0.001$ (Table~\ref{tab:sig}) & planned \\
+RQ1 & The hybrid beats pretrained dense retrieval, modestly & S4 vs.\ S2: $+0.019$, Holm $p=0.018$ & exploratory \\
+RQ1 & A depth-limited, blended reranker adds a small gain at high cost & S5 vs.\ S4: $+0.010$, $p=0.003$; latency 10.6 $\to$ 134\,ms (Table~\ref{tab:cost}) & planned (cost: exploratory) \\
+RQ2 & The hybrid's gain grows with query--answer overlap; no reliable gain at low overlap & High tercile $+0.045$ [0.024, 0.067]; low $-0.009$ [$-0.032$, 0.015] (Fig.~\ref{fig:rq2}) & exploratory (planned logistic model agrees) \\
+RQ2 & Identifier queries do not favour BM25 on FiQA & Gain $-0.061$ for identifier queries (Table~\ref{tab:gainreg}) & exploratory \\
+RQ3 & Fine-tuning on FiQA improved neither the dense model nor the hybrid & S3 vs.\ S2 $-0.005$; S4 vs.\ S4$'$ $+0.004$; both $p=1.0$ & planned \\
+RQ3 & On two AI-generated CSULB question sets, the hybrid beats its dense model, also after adaptation & $+0.088$ to $+0.115$ (set A, Holm $p\le0.012$); $+0.090$ to $+0.143$ (set B, $p=0.0004$) (Table~\ref{tab:csulb}) & A: planned; B: exploratory \\
+RAG & The hybrid had the highest observed answer accuracy; differences are not significant & 70.5\% and 70.2\% vs.\ at most 67.2\%; all $p\ge0.08$ (Table~\ref{tab:ragsig}) & exploratory \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\subsection{Qualitative Example From the Demonstration}
+Fig.~\ref{fig:demo} shows the demonstration application. Panel~(b) is a CSULB dev question: ``If I pay for a semester myself or take a semester off, will my aid come back?'' Both the pretrained and the CSULB-adapted dense models miss the answer in their top five, whereas BM25 and both hybrids rank the correct financial-aid passage first. The passage repeats the question's words (``aid'', ``semester'', ``paying''), which is the high-overlap pattern behind the large CSULB gains.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+%=====================================================================
+Table~\ref{tab:summary} summarizes the findings and marks which are planned (confirmatory) and which are exploratory.
+
+\subsection{Interpretation of the Research Questions}
+\textbf{RQ1.} The hybrid helps on FiQA, but modestly: $+0.019$ nDCG@10 over dense retrieval, against $+0.171$ over BM25. A current small embedding model is far stronger than BM25 on this collection, and convex fusion outperformed RRF, as Bruch et al. \cite{bruch2023fusion} found. Because the hybrid costs under 1\,ms and 30\,MB more than dense search, it is cheap insurance even when its gain is small. Plain cross-encoder reranking of the top 100 hurt, likely because the reranker was trained on web search (MS MARCO) rather than finance-forum answers. This agrees with BEIR, which reports 0.347 nDCG@10 on FiQA for BM25 reranked by a cross-encoder \cite{thakur2021beir}, well below our fused first stage (0.421). Limiting the reranker to the top 20 and blending its score made it a small but significant improvement, at 13 times the latency.
+
+\textbf{RQ2.} On FiQA the hybrid's gain depends on lexical overlap: it helps when the answer shares words with the question and shows no reliable gain when it does not. Identifiers did not favour BM25 on FiQA, and the hybrid even gained less on them, possibly because many flagged identifiers are common finance terms (for example ``401k'' or ``IRA'') that a dense model sees often in training. This contrasts with the entity failures reported by Sciavolino et al. \cite{sciavolino2021entity}, whose entities are rare. On CSULB the gain did not depend on overlap or identifiers and was large throughout. A plausible reading is that policy questions share many terms with the text that answers them, so the lexical component helps across the board, whereas forum answers are often paraphrases.
+
+\textbf{RQ3.} Domain adaptation did not remove BM25's value in either collection. On FiQA, fine-tuning a strong pretrained model on 14K pairs did not help at either learning rate, likely because bge-small was already trained on large retrieval datasets that include question--answer data. On CSULB, the hybrid's gain over the adapted model was as large as over the pretrained one, on two question sets, which is consistent with the robustness of hybrids under domain shift reported by Chen et al. \cite{chen2022oodhybrid}. The answer study points the same way: the hybrid most often put the gold passage in front of the generator and had the highest observed accuracy, although with 61 and 84 questions the answer-level differences are not significant.
+
+\subsection{Practical Guidance}
+Fig.~\ref{fig:guide} turns the findings into a simple decision procedure for practitioners. The key, cheap measurement is the query--answer overlap on a sample of one's own questions; high-overlap collections such as policy pages, manuals, and catalogues are where a hybrid pays off most. Because the hybrid adds under 1\,ms, it is a reasonable default even at low overlap. A reranker is worth adding only when the latency budget allows about ten times more time per query, and only with a limited depth and a blended score.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[node distance=0.35cm, font=\scriptsize]
+\node[blk, text width=6.0cm, fill=black!4] (s) {Sample 50--100 real questions with known answers; measure query--answer overlap};
+\node[blk, text width=3.0cm, anchor=north east, fill=chy!12, draw=chy] (hi) at ($(s.south)+(-0.15,-0.5)$) {\textbf{High overlap}\\(policies, manuals)\\Use the hybrid: largest gains (CSULB: +0.09 to +0.14)};
+\node[blk, text width=3.0cm, anchor=north west, fill=cde!8, draw=cde] (lo) at ($(s.south)+(0.15,-0.5)$) {\textbf{Low overlap}\\(paraphrased answers)\\Dense is close to best; hybrid is cheap insurance ($<$1\,ms)};
+\node[blk, text width=6.0cm, anchor=north, fill=crr!8, draw=crr] (rr) at ($(s.south|-lo.south)+(0,-0.5)$) {Latency budget $\geq$ 100\,ms per query? Add a cross-encoder on the top 20 with a blended score (+0.010 on FiQA); never rerank the full list unblended};
+\draw[arr] (s.south) -- ++(0,-0.22) -| (hi.north);
+\draw[arr] (s.south) -- ++(0,-0.22) -| (lo.north);
+\draw[arr] (hi.south) -- (hi.south|-rr.north);
+\draw[arr] (lo.south) -- (lo.south|-rr.north);
+\end{tikzpicture}
+\caption{Decision guide derived from our results. The overlap measurement is cheap, and the hybrid costs under 1\,ms per query, so the main open choice is whether a reranker fits the latency budget.}
+\label{fig:guide}
+\end{figure}
+
+\subsection{Limitations and Threats to Validity}
+\begin{enumerate}
+\item \emph{Small CSULB test sets.} Set~A has 61 test questions and set~B 84, all on the same 30 pages, with only 9 and 12 identifier questions; CIs are wide.
+\item \emph{AI-written questions.} Set~A was written by an LLM that had read the pages; set~B was written blind to the page wording but still by AI agents. Neither is a set of natural student questions.
+\item \emph{Adaptation exposure.} The original adaptation saw synthetic questions from test pages; the dev-pages-only check removes this exposure but is a much weaker adaptation.
+\item \emph{Post hoc analyses.} S4 vs.\ S2, the gain model, the cost study, set~B, and the answer study were designed after the main results were seen and are exploratory.
+\item \emph{Incomplete FiQA labels.} The audit shows that unlabelled relevant passages are more common in dense results, so FiQA scores probably understate dense retrieval and, with it, overstate the hybrid's gain over dense.
+\item \emph{LLM judging.} Answer correctness, support, and the FiQA audit were labelled by an LLM. A second LLM judge and the authors checked samples (50 answers, 30 audit rows), but the authors saw the AI labels, so this is verification rather than independent human annotation, and support was judged on samples only.
+\item \emph{Scope.} We used one small dense model, one reranker, and one 3B generator; larger models may change the size of the gaps. Latency was measured on one laptop GPU.
+\end{enumerate}
+
+%=====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+%=====================================================================
+This paper asked when hybrid search helps a RAG retriever, and answered query by query rather than on average. On FiQA, a tuned hybrid of BM25 and a dense retriever beats both single retrievers at almost no extra query cost, and a depth-limited, blended cross-encoder adds a further small gain at about 13 times the latency. The benefit is concentrated in queries whose answers share words with the question; for the lowest-overlap third of queries there is no reliable gain. Fine-tuning or adapting the dense model did not make BM25 unnecessary on either collection, and on our two AI-generated question sets over university policy pages the hybrid's gain was four to seven times larger than on FiQA. In an exploratory RAG study the hybrid also had the highest observed answer accuracy, although that difference was not significant.
+
+Realistic next steps follow from the limitations: (i) a CSULB question set written by students who have not seen the pages, to test whether the large policy-page gain holds for natural questions; (ii) a blind human review of the judged answers and audit rows; (iii) additional dense retrievers of different sizes, and learned sparse models such as SPLADE, to see whether stronger single retrievers shrink the hybrid's gain; and (iv) in-domain or larger rerankers, to test whether reranking can be made worth its latency.
+
+\FloatBarrier
+
+\section*{Acknowledgment}
+In line with the course's AI-use policy, we disclose that a large language model (Claude, Anthropic) assisted with code and drafting, wrote CSULB question set~A, played both roles in generating set~B, and served as the judge for the FiQA label audit and the answer study. The authors verified samples of the judgments and all set-B test questions and applied their corrections. All answer quotes were verified automatically against the page text, and all judging was done with system and condition names hidden.
+
+%=====================================================================
+\begin{thebibliography}{00}
+\bibitem{lewis2020rag} P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. K\"{u}ttler, M. Lewis, W.-t. Yih, T. Rockt\"{a}schel, S. Riedel, and D. Kiela, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{robertson2009bm25} S. Robertson and H. Zaragoza, ``The probabilistic relevance framework: BM25 and beyond,'' \textit{Foundations and Trends in Information Retrieval}, vol. 3, no. 4, pp. 333--389, 2009.
+\bibitem{reimers2019sbert} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \textit{Proc. EMNLP-IJCNLP}, Hong Kong, China, 2019, pp. 3982--3992.
+\bibitem{karpukhin2020dpr} V. Karpukhin, B. O\u{g}uz, S. Min, P. Lewis, L. Wu, S. Edunov, D. Chen, and W.-t. Yih, ``Dense passage retrieval for open-domain question answering,'' in \textit{Proc. EMNLP}, 2020, pp. 6769--6781.
+\bibitem{sciavolino2021entity} C. Sciavolino, Z. Zhong, J. Lee, and D. Chen, ``Simple entity-centric questions challenge dense retrievers,'' in \textit{Proc. EMNLP}, 2021, pp. 6138--6148.
+\bibitem{cormack2009rrf} G. V. Cormack, C. L. A. Clarke, and S. B\"{u}ttcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \textit{Proc. 32nd Int. ACM SIGIR Conf.}, Boston, MA, USA, 2009, pp. 758--759.
+\bibitem{bruch2023fusion} S. Bruch, S. Gai, and A. Ingber, ``An analysis of fusion functions for hybrid retrieval,'' \textit{ACM Trans. Inf. Syst.}, vol. 42, no. 1, pp. 1--35, 2023.
+\bibitem{maia2018fiqa} M. Maia, S. Handschuh, A. Freitas, B. Davis, R. McDermott, M. Zarrouk, and A. Balahur, ``WWW'18 open challenge: Financial opinion mining and question answering,'' in \textit{Companion Proc. The Web Conference}, Lyon, France, 2018, pp. 1941--1942.
+\bibitem{khattab2020colbert} O. Khattab and M. Zaharia, ``ColBERT: Efficient and effective passage search via contextualized late interaction over BERT,'' in \textit{Proc. 43rd Int. ACM SIGIR Conf.}, 2020, pp. 39--48.
+\bibitem{santhanam2022colbertv2} K. Santhanam, O. Khattab, J. Saad-Falcon, C. Potts, and M. Zaharia, ``ColBERTv2: Effective and efficient retrieval via lightweight late interaction,'' in \textit{Proc. NAACL-HLT}, Seattle, WA, USA, 2022, pp. 3715--3734.
+\bibitem{formal2021splade} T. Formal, B. Piwowarski, and S. Clinchant, ``SPLADE: Sparse lexical and expansion model for first stage ranking,'' in \textit{Proc. 44th Int. ACM SIGIR Conf.}, 2021, pp. 2288--2292.
+\bibitem{xiao2024cpack} S. Xiao, Z. Liu, P. Zhang, N. Muennighoff, D. Lian, and J.-Y. Nie, ``C-Pack: Packed resources for general Chinese embeddings,'' in \textit{Proc. 47th Int. ACM SIGIR Conf.}, Washington, DC, USA, 2024, pp. 641--649.
+\bibitem{thakur2021beir} N. Thakur, N. Reimers, A. R\"{u}ckl\'{e}, A. Srivastava, and I. Gurevych, ``BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models,'' in \textit{Proc. NeurIPS Datasets and Benchmarks Track}, 2021.
+\bibitem{luan2021sparse} Y. Luan, J. Eisenstein, K. Toutanova, and M. Collins, ``Sparse, dense, and attentional representations for text retrieval,'' \textit{Trans. Assoc. Comput. Linguist.}, vol. 9, pp. 329--345, 2021.
+\bibitem{chen2022oodhybrid} T. Chen, M. Zhang, J. Lu, M. Bendersky, and M. Najork, ``Out-of-domain semantics to the rescue! Zero-shot hybrid retrieval models,'' in \textit{Proc. 44th European Conf. on Information Retrieval (ECIR)}, Stavanger, Norway, 2022, pp. 95--110.
+\bibitem{nogueira2019monobert} R. Nogueira and K. Cho, ``Passage re-ranking with BERT,'' arXiv:1901.04085, 2019.
+\bibitem{nogueira2020monot5} R. Nogueira, Z. Jiang, R. Pradeep, and J. Lin, ``Document ranking with a pretrained sequence-to-sequence model,'' in \textit{Findings of the Association for Computational Linguistics: EMNLP 2020}, 2020, pp. 708--718.
+\bibitem{ma2021synthetic} J. Ma, I. Korotkov, Y. Yang, K. Hall, and R. McDonald, ``Zero-shot neural passage retrieval via domain-targeted synthetic question generation,'' in \textit{Proc. 16th Conf. European Chapter of the ACL (EACL)}, 2021, pp. 1075--1088.
+\bibitem{wang2022gpl} K. Wang, N. Thakur, N. Reimers, and I. Gurevych, ``GPL: Generative pseudo labeling for unsupervised domain adaptation of dense retrieval,'' in \textit{Proc. NAACL-HLT}, Seattle, WA, USA, 2022, pp. 2345--2360.
+\bibitem{liu2024lost} N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua, F. Petroni, and P. Liang, ``Lost in the middle: How language models use long contexts,'' \textit{Trans. Assoc. Comput. Linguist.}, vol. 12, pp. 157--173, 2024.
+\bibitem{es2024ragas} S. Es, J. James, L. Espinosa-Anke, and S. Schockaert, ``RAGAs: Automated evaluation of retrieval augmented generation,'' in \textit{Proc. 18th Conf. European Chapter of the ACL: System Demonstrations}, St. Julians, Malta, 2024, pp. 150--158.
+\bibitem{lu2024bm25s} X. H. L\`{u}, ``BM25S: Orders of magnitude faster lexical search via eager sparse scoring,'' arXiv:2407.03618, 2024.
+\bibitem{bge2023card} Beijing Academy of Artificial Intelligence (BAAI), ``BAAI/bge-small-en-v1.5,'' model card, Hugging Face, 2023. [Online]. Available: \url{https://huggingface.co/BAAI/bge-small-en-v1.5}
+\bibitem{nguyen2016msmarco} T. Nguyen, M. Rosenberg, X. Song, J. Gao, S. Tiwary, R. Majumder, and L. Deng, ``MS MARCO: A human generated machine reading comprehension dataset,'' in \textit{Proc. Workshop on Cognitive Computation (CoCo@NIPS)}, 2016.
+\bibitem{henderson2017mnrl} M. Henderson, R. Al-Rfou, B. Strope, Y.-H. Sung, L. Luk\'{a}cs, R. Guo, S. Kumar, B. Miklos, and R. Kurzweil, ``Efficient natural language response suggestion for Smart Reply,'' arXiv:1705.00652, 2017.
+\bibitem{gao2021gradcache} L. Gao, Y. Zhang, J. Han, and J. Callan, ``Scaling deep contrastive learning batch size under memory limited setup,'' in \textit{Proc. 6th Workshop on Representation Learning for NLP (RepL4NLP)}, 2021, pp. 316--321.
+\bibitem{raffel2020t5} C. Raffel, N. Shazeer, A. Roberts, K. Lee, S. Narang, M. Matena, Y. Zhou, W. Li, and P. J. Liu, ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{J. Mach. Learn. Res.}, vol. 21, no. 140, pp. 1--67, 2020.
+\bibitem{nogueira2019doc2query} R. Nogueira and J. Lin, ``From doc2query to docTTTTTquery,'' Technical report, University of Waterloo, 2019.
+\bibitem{efron1993bootstrap} B. Efron and R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. New York, NY, USA: Chapman \& Hall, 1993.
+\bibitem{wilson1927} E. B. Wilson, ``Probable inference, the law of succession, and statistical inference,'' \textit{J. Amer. Statist. Assoc.}, vol. 22, no. 158, pp. 209--212, 1927.
+\bibitem{smucker2007significance} M. D. Smucker, J. Allan, and B. Carterette, ``A comparison of statistical significance tests for information retrieval evaluation,'' in \textit{Proc. 16th ACM Conf. on Information and Knowledge Management (CIKM)}, 2007, pp. 623--632.
+\bibitem{holm1979} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \textit{Scandinavian Journal of Statistics}, vol. 6, no. 2, pp. 65--70, 1979.
+\bibitem{qwen2024} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{cohen1960kappa} J. Cohen, ``A coefficient of agreement for nominal scales,'' \textit{Educational and Psychological Measurement}, vol. 20, no. 1, pp. 37--46, 1960.
+\end{thebibliography}
+
+\end{document}
