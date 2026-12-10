@@ -1,0 +1,10 @@
+{
+  "model": "models/s3_lr1e-5/final",
+  "max_len": 512,
+  "base_model": "BAAI/bge-small-en-v1.5",
+  "epochs": 3,
+  "lr": 1e-05,
+  "batch_size": 32,
+  "best_checkpoint": "models/s3_lr1e-5/checkpoints/checkpoint-886",
+  "best_checkpoint_dev_ndcg@10": 0.4066144785395456
+}

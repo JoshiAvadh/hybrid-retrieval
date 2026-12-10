@@ -1,0 +1,7 @@
+{
+  "model": "models/csulb_adapted/final",
+  "max_len": 512,
+  "chunk_size": 400,
+  "synthetic_questions": 1088,
+  "best_dev_ndcg@10": 0.5546348039021202
+}

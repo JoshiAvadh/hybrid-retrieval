@@ -1,0 +1,7 @@
+{
+  "k1": 0.9,
+  "b": 0.75,
+  "normalize_identifiers": true,
+  "dev_ndcg@10": 0.2665,
+  "n_dev_identifier_queries": 60
+}

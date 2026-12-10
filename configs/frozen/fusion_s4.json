@@ -1,0 +1,7 @@
+{
+  "method": "convex",
+  "alpha": 0.6,
+  "dev_ndcg@10": 0.4393,
+  "dense_ndcg@10": 0.4064,
+  "bm25_ndcg@10": 0.2665
+}

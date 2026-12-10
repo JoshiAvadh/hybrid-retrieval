@@ -1,0 +1,5 @@
+{
+  "chunk_size": 400,
+  "overlap_tokens": 50,
+  "selected_by": "mean dev Recall@10 of S1 and S2"
+}

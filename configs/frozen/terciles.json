@@ -1,0 +1,8 @@
+{
+  "cutoffs": [
+    0.03636363636363636,
+    0.06818181818181818
+  ],
+  "fitted_on": "dev",
+  "measure": "max content-word Jaccard"
+}

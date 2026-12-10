@@ -1,0 +1,8 @@
+{
+  "model": "models/csulb_adapted_devpages/final",
+  "max_len": 512,
+  "chunk_size": 400,
+  "synthetic_questions": 210,
+  "training_pages": "dev pages only",
+  "best_dev_ndcg@10": 0.5353956433897311
+}
