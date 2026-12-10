@@ -1,0 +1,34 @@
+# CSULB pages to crawl (one URL per line; lines starting with # are ignored).
+# Pilot (Phase 3): 10 pages. Target: 30 pages. Before adding a page, check that robots.txt allows it
+# (the crawler re-checks and records the result in the manifest).
+https://www.csulb.edu/student-records/dropping-and-withdrawing
+https://www.csulb.edu/student-records/repeating-courses
+https://www.csulb.edu/student-records/understanding-grades-and-grading
+https://www.csulb.edu/student-records/registration-information
+https://www.csulb.edu/student-records/tuition-and-fees-refunds
+https://www.csulb.edu/enrollment-services/key-dates-and-deadlines
+https://www.csulb.edu/academic-senate/policy-withdrawals
+https://www.csulb.edu/financial-aid-and-scholarships/understanding-satisfactory-academic-progress-sap
+https://www.csulb.edu/financial-aid/financial-aid-policies
+https://www.csulb.edu/node/614971
+# Added for Phase 4 (20 pages, picked from links on the pilot pages; policy statements carry identifiers):
+https://www.csulb.edu/student-records/academic-standing-and-appeals
+https://www.csulb.edu/student-records/enrollment-options
+https://www.csulb.edu/student-records/educational-leave
+https://www.csulb.edu/student-records/visitorconcurrent-non-csulb-students
+https://www.csulb.edu/student-records/student-unit-load
+https://www.csulb.edu/admissions/readmission
+https://www.csulb.edu/student-records/waitlisting-for-classes
+https://www.csulb.edu/student-records/permission-to-add
+https://www.csulb.edu/student-records/tuition-and-fees
+https://www.csulb.edu/academic-senate/policy-final-course-grades-grading-procedures-and-final-assessments
+https://www.csulb.edu/admissions/residency-for-tuition-purposes
+https://www.csulb.edu/student-records/final-exam-schedule
+https://www.csulb.edu/student-records/apply-to-graduate-undergraduate
+https://www.csulb.edu/student-records/registration-holds
+https://www.csulb.edu/academic-senate/policy-statement-17-17-attendance-policy-supersedes-01-01
+https://www.csulb.edu/academic-senate/policy-statement-09-05-repetition-of-courses-supersedes-ps-91-08-and-99-17
+https://www.csulb.edu/academic-senate/policy-statement-09-08-academic-renewal-supersedes-ps-75-07
+https://www.csulb.edu/student-records/timely-graduation
+https://www.csulb.edu/admissions/second-bachelors-degree
+https://www.csulb.edu/student-records/academic-requirements-report-arr

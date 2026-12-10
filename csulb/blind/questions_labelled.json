@@ -1,0 +1,962 @@
+[
+ {
+  "page": "p01",
+  "fact_index": 1,
+  "question": "How long does it take to hear back after I ask to withdraw from a class?",
+  "has_identifier": 0,
+  "answer_span": "In most cases, withdrawal requests are reviewed within 7 to 10 business days.",
+  "note": ""
+ },
+ {
+  "page": "p01",
+  "fact_index": 4,
+  "question": "Can my withdrawal get denied if there's a cheating case still pending in that class?",
+  "has_identifier": 0,
+  "answer_span": "The most common reasons for a request to be denied are: You will exceed the 18-unit maximum for W grades You have an in-progress academic integrity case for the class",
+  "note": ""
+ },
+ {
+  "page": "p01",
+  "fact_index": 7,
+  "question": "what does my doctor need to write for a medical withdrawal",
+  "has_identifier": 0,
+  "answer_span": "Medical withdrawals require that your physician or health care provider submit documentation that includes the date of onset for your medical condition, dates of medical care, and information about how the condition prevented completion of classes.",
+  "note": ""
+ },
+ {
+  "page": "p01",
+  "fact_index": 9,
+  "question": "do classes I dropped early in the semester count against my withdrawal limit",
+  "has_identifier": 0,
+  "answer_span": "Dropped courses no longer count toward your attempted units for a given term and do not count toward the Undergraduate Withdrawal Limit.",
+  "note": ""
+ },
+ {
+  "page": "p02",
+  "fact_index": 0,
+  "question": "max number of units I can repeat as an undergrad",
+  "has_identifier": 0,
+  "answer_span": "Undergraduate students may repeat 28 units over their entire CSULB undergraduate career, of which 16 units maximum can be for grade forgiveness",
+  "note": ""
+ },
+ {
+  "page": "p02",
+  "fact_index": 2,
+  "question": "I failed a class twice, can I take it a third time?",
+  "has_identifier": 0,
+  "answer_span": "Undergraduate students with extenuating circumstances who wish to attempt a course for a third time must appeal for an exception",
+  "note": ""
+ },
+ {
+  "page": "p02",
+  "fact_index": 7,
+  "question": "I got a B in a class but want to take it again to brush up, is that allowed?",
+  "has_identifier": 0,
+  "answer_span": "An undergraduate student who completes a course with a grade of A, B, C, or CR and wishes to register for the course again only to refresh knowledge may do so, but only by enrolling on an audit (AU) basis.",
+  "note": ""
+ },
+ {
+  "page": "p02",
+  "fact_index": 8,
+  "question": "I'm a grad student, can I get grade forgiveness if I retake a class?",
+  "has_identifier": 0,
+  "answer_span": "Students pursuing master's or doctoral degrees, second baccalaureates, certificates, or credentials may not repeat courses for grade forgiveness, although they may repeat courses for grades averaged without limits.",
+  "note": ""
+ },
+ {
+  "page": "p03",
+  "fact_index": 0,
+  "question": "when do final grades get posted after the semester is over",
+  "has_identifier": 0,
+  "answer_span": "Grades are available approximately 3 weeks after the end of each semester.",
+  "note": ""
+ },
+ {
+  "page": "p03",
+  "fact_index": 4,
+  "question": "How many units can I take CR/NC in total as an undergrad?",
+  "has_identifier": 1,
+  "answer_span": "Undergraduate students have the following CR/NC limits: 24 total units 12 upper-division units 8 units per semester",
+  "note": ""
+ },
+ {
+  "page": "p03",
+  "fact_index": 6,
+  "question": "what GPA do I need to make the dean's list",
+  "has_identifier": 0,
+  "answer_span": "An undergraduate student will be placed on the Dean's list each Fall and Spring term in which the student completes 12 or more graded course units with a semester GPA equal to or greater than 3.500 but less than 3.750.",
+  "note": ""
+ },
+ {
+  "page": "p03",
+  "fact_index": 2,
+  "question": "My professor gave me an incomplete, how long do I have to sign the agreement?",
+  "has_identifier": 0,
+  "answer_span": "The student must accept the Incomplete Grade Agreement through MyCSULB Student Center no later than 30 days after the end of the term.",
+  "note": ""
+ },
+ {
+  "page": "p04",
+  "fact_index": 1,
+  "question": "when do incoming freshmen sign up for their first classes",
+  "has_identifier": 0,
+  "answer_span": "and then new undergraduate students, who register during SOAR",
+  "note": ""
+ },
+ {
+  "page": "p04",
+  "fact_index": 5,
+  "question": "Can I enroll in two classes that overlap in time if the department says it's ok?",
+  "has_identifier": 0,
+  "answer_span": "Department permission will not override time conflicts.",
+  "note": ""
+ },
+ {
+  "page": "p04",
+  "fact_index": 6,
+  "question": "I validated my shopping cart, does that mean I'm enrolled?",
+  "has_identifier": 0,
+  "answer_span": "Validation does not enroll you in the course; it only confirms your eligibility.",
+  "note": ""
+ },
+ {
+  "page": "p04",
+  "fact_index": 7,
+  "question": "deadline to opt out of Day 1 Textbook Access",
+  "has_identifier": 1,
+  "answer_span": "Students may elect to opt out of Day 1 Textbook Access by the deadline to add or drop classes without approval",
+  "note": ""
+ },
+ {
+  "page": "p05",
+  "fact_index": 0,
+  "question": "When will I actually get my money back after dropping classes?",
+  "has_identifier": 0,
+  "answer_span": "The university automatically generates refunds two weeks after census, which is approximately 6 weeks after the start of the semester.",
+  "note": ""
+ },
+ {
+  "page": "p05",
+  "fact_index": 4,
+  "question": "is there a fee taken out of tuition refunds",
+  "has_identifier": 0,
+  "answer_span": "A $10 refund processing fee, and any outstanding fees or charges, will be deducted from your refund.",
+  "note": ""
+ },
+ {
+  "page": "p05",
+  "fact_index": 5,
+  "question": "I paid tuition with my credit card, where does my refund go?",
+  "has_identifier": 0,
+  "answer_span": "If you paid your fees by credit card, your refund will be credited to the card that you used to pay.",
+  "note": ""
+ },
+ {
+  "page": "p05",
+  "fact_index": 6,
+  "question": "I had to leave school after a bad injury, how do I get my tuition back?",
+  "has_identifier": 0,
+  "answer_span": "When a refund is requested due to a serious medical condition or injury beyond the student's control, the student should NOT request a special circumstances refund. Instead, the student must complete a Medical Withdrawal Petition form obtainable at the Beach Central front windows on the Brotman Hall first floor.",
+  "note": ""
+ },
+ {
+  "page": "p06",
+  "fact_index": 0,
+  "question": "can first-year freshmen start in the spring semester",
+  "has_identifier": 0,
+  "answer_span": "First-Time, First-Year (freshman) applications are only accepted for the Fall term.",
+  "note": ""
+ },
+ {
+  "page": "p06",
+  "fact_index": 2,
+  "question": "when is the enrollment deposit due for freshmen starting fall 2027",
+  "has_identifier": 0,
+  "answer_span": "Deadline to submit the non-refundable enrollment deposit of $150. May 1, 2027",
+  "note": ""
+ },
+ {
+  "page": "p06",
+  "fact_index": 6,
+  "question": "Is there a penalty if I register for the first time after fall 2026 classes start?",
+  "has_identifier": 0,
+  "answer_span": "A $25 late registration fee will apply for initial registration starting this date or later. Aug. 24, 2026",
+  "note": ""
+ },
+ {
+  "page": "p06",
+  "fact_index": 8,
+  "question": "census date fall 2026",
+  "has_identifier": 0,
+  "answer_span": "Schedule changes after this day are not permitted, except for approved withdrawals. Sep. 21, 2026",
+  "note": ""
+ },
+ {
+  "page": "p07",
+  "fact_index": 1,
+  "question": "Can my professor drop me if I never went to class?",
+  "has_identifier": 0,
+  "answer_span": "An instructor may withdraw a student who has never attended a class, if done before the end of the second week of classes.",
+  "note": ""
+ },
+ {
+  "page": "p07",
+  "fact_index": 3,
+  "question": "what counts as a good reason to withdraw from a class under PS 22-01",
+  "has_identifier": 1,
+  "answer_span": "These reasons include but are not limited to changing employment and family commitments, medical concerns, changes in degree/career objectives, and recommendations based on assessment of student learning needs.",
+  "note": ""
+ },
+ {
+  "page": "p07",
+  "fact_index": 7,
+  "question": "I already had a medical withdrawal once, can I get another one?",
+  "has_identifier": 0,
+  "answer_span": "Repeat Medical Withdrawals will not be granted",
+  "note": ""
+ },
+ {
+  "page": "p07",
+  "fact_index": 9,
+  "question": "I've been accused of plagiarism in a course, can I just withdraw from it?",
+  "has_identifier": 0,
+  "answer_span": "In cases of academic integrity violations, a student is not permitted to withdraw from the course at any time during the semester.",
+  "note": ""
+ },
+ {
+  "page": "p08",
+  "fact_index": 0,
+  "question": "SAP GPA requirement for master's students",
+  "has_identifier": 1,
+  "answer_span": "Graduate Degree (Master’s, Doctorate) 3.0",
+  "note": ""
+ },
+ {
+  "page": "p08",
+  "fact_index": 1,
+  "question": "What percent of my attempted classes do I need to pass to keep getting financial aid?",
+  "has_identifier": 0,
+  "answer_span": "if your Pace is at 66.5% and above, your Pace percentage will be rounded up to 67%",
+  "note": ""
+ },
+ {
+  "page": "p08",
+  "fact_index": 3,
+  "question": "what happens the first time I don't meet SAP, do I lose my aid right away?",
+  "has_identifier": 1,
+  "answer_span": "The first time you fail to meet any either the Pace or GPA Standard, you will be placed on Financial Aid Warning for your next semester of enrollment. This warning status still allows you to receive aid for that next semester of enrollment",
+  "note": ""
+ },
+ {
+  "page": "p08",
+  "fact_index": 6,
+  "question": "If I'm disqualified from financial aid can I still sign up for classes?",
+  "has_identifier": 0,
+  "answer_span": "SAP Disqualification has no impact on your ability to register.",
+  "note": ""
+ },
+ {
+  "page": "p09",
+  "fact_index": 0,
+  "question": "will financial aid pay for me to retake a class I already passed",
+  "has_identifier": 0,
+  "answer_span": "Federal regulations require financial aid only be awarded to an undergraduate, graduate, or a professional student once for a previously passed course (i.e. one repetition per class).",
+  "note": ""
+ },
+ {
+  "page": "p09",
+  "fact_index": 2,
+  "question": "How many units do I need to get the State University Grant as a master's student?",
+  "has_identifier": 1,
+  "answer_span": "Master’s Degree Students: enrollment in 4 or more units is required",
+  "note": ""
+ },
+ {
+  "page": "p09",
+  "fact_index": 6,
+  "question": "I'm doing a second bachelor's, am I eligible for SUG?",
+  "has_identifier": 1,
+  "answer_span": "Students pursuing a second Bachelors, second Credential, second Masters, or second Doctoral degree are not eligible to receive a SUG award.",
+  "note": ""
+ },
+ {
+  "page": "p09",
+  "fact_index": 7,
+  "question": "If I withdraw near the end of the semester do I have to pay back my federal aid?",
+  "has_identifier": 0,
+  "answer_span": "If a student withdraws after the 60% point of the semester, the student is considered to have earned 100% of their Title IV Aid and no adjustments will be made.",
+  "note": "Question says 'near the end'; answer assumes this means after the 60% point."
+ },
+ {
+  "page": "p10",
+  "fact_index": 2,
+  "question": "Can I appeal to use a community college class for GE before the transfer credit shows up on my record?",
+  "has_identifier": 0,
+  "answer_span": "You cannot submit an appeal until the transfer credit is official and has posted to your record.",
+  "note": ""
+ },
+ {
+  "page": "p10",
+  "fact_index": 3,
+  "question": "what do I need to submit to get a transfer class counted as a GE substitute",
+  "has_identifier": 0,
+  "answer_span": "The name and email address for the department chair of the department at CSULB that matches the transfer course department at the other institution. Visit Undergraduate Advising Resources to find the department chair's name and email. The syllabus for the transfer course",
+  "note": "Partial: span covers the distinctive items; full list also includes GE category, course details, personal statement, supporting documents."
+ },
+ {
+  "page": "p10",
+  "fact_index": 7,
+  "question": "I'm an undergrad and need to push back my graduation term, who do I talk to?",
+  "has_identifier": 0,
+  "answer_span": "If you are an Undergraduate student please connect with your advisor to change your graduation term.",
+  "note": ""
+ },
+ {
+  "page": "p10",
+  "fact_index": 8,
+  "question": "can I change a class to pass/fail after the semester's classes are over",
+  "has_identifier": 0,
+  "answer_span": "Under no circumstances can a grading option be changed after the last day of classes for the term.",
+  "note": ""
+ },
+ {
+  "page": "p11",
+  "fact_index": 0,
+  "question": "what GPA do I need to stay in good academic standing",
+  "has_identifier": 0,
+  "answer_span": "To be in good academic standing, undergraduate students are expected to maintain at least a 2.00 GPA in each of the following areas:",
+  "note": ""
+ },
+ {
+  "page": "p11",
+  "fact_index": 1,
+  "question": "Is academic probation still a thing or did they rename it?",
+  "has_identifier": 0,
+  "answer_span": "As of Fall 2022, \"Academic Probation\" is noted as Academic Warning",
+  "note": ""
+ },
+ {
+  "page": "p11",
+  "fact_index": 5,
+  "question": "I got disqualified, what do I need to do before I can be reinstated?",
+  "has_identifier": 0,
+  "answer_span": "Students may apply for reinstatement once they have been out of attendance for at least one Fall or Spring term, have demonstrated an ability to succeed academically and have met the following minimum criteria: Demonstrate degree progress by satisfying all Major Specific Declaration Requirements , including minimum GPA Reduce the grade point deficiency at the time of disqualification by at least one-half.",
+  "note": "Long span; broad question, criteria list continues with a third item."
+ },
+ {
+  "page": "p11",
+  "fact_index": 9,
+  "question": "how long until I hear back on my disqualification appeal",
+  "has_identifier": 0,
+  "answer_span": "",
+  "note": "Unanswerable as written: the 4-5 week review time is stated for undergraduate academic policy exception appeals; the page gives no response time for an Appeal of Disqualification (only that it is due within days of notification)."
+ },
+ {
+  "page": "p12",
+  "fact_index": 2,
+  "question": "Where can I check if a course is allowed to be taken credit/no credit?",
+  "has_identifier": 0,
+  "answer_span": "You can check the Catalog to find out if these options are available for your class.",
+  "note": ""
+ },
+ {
+  "page": "p12",
+  "fact_index": 4,
+  "question": "the CR/NC option isn't showing up in the dropdown for my class",
+  "has_identifier": 1,
+  "answer_span": "If the option doesn’t appear, it’s not allowed for that class.",
+  "note": ""
+ },
+ {
+  "page": "p12",
+  "fact_index": 5,
+  "question": "deadline to switch lab sections without needing approval",
+  "has_identifier": 0,
+  "answer_span": "you may switch sections as needed until the end of the second week of classes (or proportionate for winter and summer terms)",
+  "note": ""
+ },
+ {
+  "page": "p12",
+  "fact_index": 6,
+  "question": "How late in the semester can I change the number of units for a variable-unit class?",
+  "has_identifier": 0,
+  "answer_span": "You may change the number of units you’re enrolled in for a variable unit class until the end of the second week of classes",
+  "note": ""
+ },
+ {
+  "page": "p13",
+  "fact_index": 3,
+  "question": "how many times can I take an educational leave",
+  "has_identifier": 0,
+  "answer_span": "Under no circumstances will the total number of approved educational leaves exceed two",
+  "note": ""
+ },
+ {
+  "page": "p13",
+  "fact_index": 6,
+  "question": "Can I still use the library while I'm on a leave of absence?",
+  "has_identifier": 0,
+  "answer_span": "In addition, no computer facilities, no library privileges, and no student services are available to a student on educational leave.",
+  "note": ""
+ },
+ {
+  "page": "p13",
+  "fact_index": 7,
+  "question": "can I take classes at another Cal State while on educational leave",
+  "has_identifier": 0,
+  "answer_span": "While on educational leave, you may not attend another CSU campus.",
+  "note": ""
+ },
+ {
+  "page": "p13",
+  "fact_index": 9,
+  "question": "I'm not taking any summer classes, do I need to file for a leave?",
+  "has_identifier": 0,
+  "answer_span": "You only need to apply for an educational leave if you will not enroll in any classes for a particular fall or spring semester.",
+  "note": ""
+ },
+ {
+  "page": "p14",
+  "fact_index": 0,
+  "question": "I go to another CSU, can I take a lower-division class at Long Beach as a visitor?",
+  "has_identifier": 0,
+  "answer_span": "Students must have attained at least junior standing at their home CSU campus and will only be considered for available upper-division courses.",
+  "note": ""
+ },
+ {
+  "page": "p14",
+  "fact_index": 1,
+  "question": "minimum GPA and units for visiting students from another CSU campus",
+  "has_identifier": 0,
+  "answer_span": "Have earned at least 12 units. Have a 2.0 GPA.",
+  "note": ""
+ },
+ {
+  "page": "p14",
+  "fact_index": 3,
+  "question": "Who handles my financial aid if I'm concurrently enrolled from another CSU?",
+  "has_identifier": 0,
+  "answer_span": "Financial aid is available only through the home campus.",
+  "note": ""
+ },
+ {
+  "page": "p14",
+  "fact_index": 5,
+  "question": "do I have to fill out a new Concurrent and Visitor Enrollment Form every semester",
+  "has_identifier": 1,
+  "answer_span": "Concurrent Enrollment is allowed for more than one term; however, students must submit a new Concurrent and Visitor Enrollment Form for each term of concurrent enrollment.",
+  "note": ""
+ },
+ {
+  "page": "p15",
+  "fact_index": 0,
+  "question": "how many units is full time for a master's student",
+  "has_identifier": 0,
+  "answer_span": "Master’s degree and certificate students: 8 or more units",
+  "note": ""
+ },
+ {
+  "page": "p15",
+  "fact_index": 2,
+  "question": "How many hours a week should I plan to study for a 3-unit class?",
+  "has_identifier": 0,
+  "answer_span": "On average, students are expected to spend two hours of preparation and study for each hour of class time. For example, a 3-unit lecture or discussion course normally demands a commitment of nine hours per week averaged over the semester, with the class meeting for three hours per week.",
+  "note": "Study time alone is 6 hours (2 x 3); the 9 hours includes class time. Summary fact said 9."
+ },
+ {
+  "page": "p15",
+  "fact_index": 4,
+  "question": "max units I can take in winter session",
+  "has_identifier": 0,
+  "answer_span": "In the winter term, the maximum unit load is 4 units.",
+  "note": ""
+ },
+ {
+  "page": "p15",
+  "fact_index": 6,
+  "question": "I want to take 21 units next semester, what GPA do I need to get that approved?",
+  "has_identifier": 0,
+  "answer_span": "A minimum 3.0 GPA is required.",
+  "note": ""
+ },
+ {
+  "page": "p16",
+  "fact_index": 0,
+  "question": "I'm coming back from an approved educational leave, do I have to apply for readmission?",
+  "has_identifier": 0,
+  "answer_span": "Degree-seeking students who are on an approved Educational Leave do not need to apply for readmission.",
+  "note": ""
+ },
+ {
+  "page": "p16",
+  "fact_index": 3,
+  "question": "I want to come back to CSULB but in a different major than before, how do I do that?",
+  "has_identifier": 0,
+  "answer_span": "If you would like to select a different major than the major you had previously pursued while at CSULB, you will need to re-apply through Cal State Apply by the priority application acceptance deadline.",
+  "note": ""
+ },
+ {
+  "page": "p16",
+  "fact_index": 5,
+  "question": "how long do I have to appeal an admission denial",
+  "has_identifier": 0,
+  "answer_span": "Submit the Undergraduate Admissions Appeal Form no later than 15 days (about 2 weeks) after the receipt of your original Admissions decision.",
+  "note": ""
+ },
+ {
+  "page": "p16",
+  "fact_index": 6,
+  "question": "Can I attach a recommendation letter to my admissions appeal?",
+  "has_identifier": 0,
+  "answer_span": "Letters of recommendation and personal statements or essays are not considered in the Admissions process at CSULB and cannot be submitted as part of your appeal.",
+  "note": ""
+ },
+ {
+  "page": "p17",
+  "fact_index": 0,
+  "question": "how many units can I be waitlisted for",
+  "has_identifier": 0,
+  "answer_span": "You can waitlist for a maximum of 5 units.",
+  "note": ""
+ },
+ {
+  "page": "p17",
+  "fact_index": 4,
+  "question": "I got added off the waitlist but don't want the class anymore, what happens if I just don't go?",
+  "has_identifier": 0,
+  "answer_span": "If you are moved from the waitlist into a class, it is your responsibility to drop the class(as with any other class) if you decide not to attend. Failure to do so will result in a WU grade on your record which will lower your grade point average (WU = F).",
+  "note": ""
+ },
+ {
+  "page": "p17",
+  "fact_index": 6,
+  "question": "Does the professor have to let me in if I was on the waitlist?",
+  "has_identifier": 0,
+  "answer_span": "Instructors are not required to add students who were previously on the waitlist.",
+  "note": ""
+ },
+ {
+  "page": "p17",
+  "fact_index": 7,
+  "question": "why didn't I get moved off the waitlist when I'm already in another section of that course",
+  "has_identifier": 0,
+  "answer_span": "Do not use waitlisting to try to get into another section of a course in which you are already enrolled, as you will not be moved from the waitlist if space becomes available.",
+  "note": ""
+ },
+ {
+  "page": "p18",
+  "fact_index": 2,
+  "question": "can I submit a Permission to Add if I have a hold on my account",
+  "has_identifier": 1,
+  "answer_span": "If you have a hold on your registration, Enrollment Services will not be able to process your request and your request will be denied.",
+  "note": ""
+ },
+ {
+  "page": "p18",
+  "fact_index": 6,
+  "question": "How long does a late add request take to go through after it's approved?",
+  "has_identifier": 0,
+  "answer_span": "You are not officially registered in the class until you receive an email notification that your request was approved and processed. Please allow 2 to 3 business days for processing.",
+  "note": "Doubtful: page gives 2-3 business days for overall processing, not specifically time after approval."
+ },
+ {
+  "page": "p18",
+  "fact_index": 7,
+  "question": "can I cancel my add request after the professor already said yes",
+  "has_identifier": 0,
+  "answer_span": "If the instructor has not yet approved your request, you will be able to select Cancel Request",
+  "note": ""
+ },
+ {
+  "page": "p18",
+  "fact_index": 8,
+  "question": "If I ask to swap to a different section, do I lose my current seat while I wait?",
+  "has_identifier": 0,
+  "answer_span": "You will not be dropped from the section you are currently enrolled in unless your request to add the new section is approved.",
+  "note": ""
+ },
+ {
+  "page": "p19",
+  "fact_index": 1,
+  "question": "how much extra do out of state students pay per unit",
+  "has_identifier": 0,
+  "answer_span": "If you are not a resident of California , you must add $471.00 for each unit of credit you take to your tuition total.",
+  "note": ""
+ },
+ {
+  "page": "p19",
+  "fact_index": 2,
+  "question": "Can I opt out of the SIRF fee?",
+  "has_identifier": 1,
+  "answer_span": "This fee is charged to all students unless they choose to opt out of the fee , which can be done via MyCSULB Student Center.",
+  "note": ""
+ },
+ {
+  "page": "p19",
+  "fact_index": 5,
+  "question": "how much is the SOAR fee for new students",
+  "has_identifier": 1,
+  "answer_span": "Non-refundable fee for newly-admitted undergraduate students. $95",
+  "note": ""
+ },
+ {
+  "page": "p19",
+  "fact_index": 7,
+  "question": "how much does it cost to order an official transcript",
+  "has_identifier": 0,
+  "answer_span": "Official Transcript Fee Does not include tax. $12",
+  "note": ""
+ },
+ {
+  "page": "p20",
+  "fact_index": 1,
+  "question": "I'm auditing a class, how late can I switch to taking it for credit?",
+  "has_identifier": 0,
+  "answer_span": "Once enrolled as an auditor, a student may not change to credit status unless such a change is requested prior to the last day of the third week of instruction.",
+  "note": ""
+ },
+ {
+  "page": "p20",
+  "fact_index": 4,
+  "question": "can my professor give me an RD grade",
+  "has_identifier": 0,
+  "answer_span": "Individual instructors may not assign an “RD.”",
+  "note": ""
+ },
+ {
+  "page": "p20",
+  "fact_index": 6,
+  "question": "How long do instructors have to keep records of my scores?",
+  "has_identifier": 0,
+  "answer_span": "Instructors, departments, or programs shall keep a record of students’ scores on each of the demonstrations of competence on which the final course grade is based for at least five years after the conclusion of the course.",
+  "note": ""
+ },
+ {
+  "page": "p20",
+  "fact_index": 7,
+  "question": "by when in the semester should I get back my first graded assignment",
+  "has_identifier": 0,
+  "answer_span": "Instructors shall provide students with an opportunity for demonstration of competence, relevant to the determination of their final course grade in the course, as early as is reasonable and no later than the midpoint of the term.",
+  "note": "Doubtful: page sets the deadline for the first graded opportunity, not for returning graded work."
+ },
+ {
+  "page": "p21",
+  "fact_index": 0,
+  "question": "residence determination date for fall semester",
+  "has_identifier": 0,
+  "answer_span": "The Residence Determination Date for each term is listed below: Term Residence Determination Dates Academic Year 26-27 Examples Fall September 20",
+  "note": ""
+ },
+ {
+  "page": "p21",
+  "fact_index": 2,
+  "question": "I'm 18 and live with my mom out of state, how is my residency for tuition decided?",
+  "has_identifier": 0,
+  "answer_span": "Minor unmarried students (who will be under the age of 19 on the Residence Determination Date) derive their legal residence from the parent with whom they reside or last resided.",
+  "note": ""
+ },
+ {
+  "page": "p21",
+  "fact_index": 6,
+  "question": "When can I file for residency reclassification for fall without paying a fee?",
+  "has_identifier": 0,
+  "answer_span": "Students may file their residence reclassification request (without a fee) from March 1 to April 1 for the following summer or fall term",
+  "note": ""
+ },
+ {
+  "page": "p21",
+  "fact_index": 9,
+  "question": "AB 540 how many community college units count as a full year",
+  "has_identifier": 1,
+  "answer_span": "Effective January 1, 2023, a year's equivalence at a California community college is either a minimum of 24-semester units of credit or 54 quarter units.",
+  "note": ""
+ },
+ {
+  "page": "p22",
+  "fact_index": 0,
+  "question": "does every class have to have a final exam",
+  "has_identifier": 0,
+  "answer_span": "The University requires that every class include a final exam except certain activity classes for which the dean of the college authorizes an exception.",
+  "note": ""
+ },
+ {
+  "page": "p22",
+  "fact_index": 2,
+  "question": "When is finals week for fall 2026?",
+  "has_identifier": 0,
+  "answer_span": "Fall Final Exam Days are Monday through Saturday, December 14–19, 2026.",
+  "note": ""
+ },
+ {
+  "page": "p22",
+  "fact_index": 4,
+  "question": "CHEM 223A final exam time fall 2026",
+  "has_identifier": 1,
+  "answer_span": "Combined Final Exams - CHEM 223A and 223B: Final exams for all sections are scheduled Friday, December 18 from 5:00 to 7:00 p.m.",
+  "note": ""
+ },
+ {
+  "page": "p22",
+  "fact_index": 7,
+  "question": "my class meets MWF at 8am, when is the final in fall 2026?",
+  "has_identifier": 0,
+  "answer_span": "8:00 a.m. Mon Only Mon/Wed Mon/Wed/Fri Mon through Thurs Monday, December 14 8:00–10:00 a.m.",
+  "note": ""
+ },
+ {
+  "page": "p23",
+  "fact_index": 1,
+  "question": "how many units do I need before I can apply to graduate",
+  "has_identifier": 0,
+  "answer_span": "Earn at least 90 units.",
+  "note": ""
+ },
+ {
+  "page": "p23",
+  "fact_index": 2,
+  "question": "How much does it cost to apply for graduation?",
+  "has_identifier": 0,
+  "answer_span": "Fall 2025 Winter 2026 Spring 2026 Summer 2026 Fall 2026 $125",
+  "note": ""
+ },
+ {
+  "page": "p23",
+  "fact_index": 3,
+  "question": "deadline to apply for spring graduation",
+  "has_identifier": 0,
+  "answer_span": "SPRING Preceding October 15",
+  "note": ""
+ },
+ {
+  "page": "p23",
+  "fact_index": 7,
+  "question": "I got married, how do I get my new last name on my diploma?",
+  "has_identifier": 0,
+  "answer_span": "To request a a Diploma Last Name (that is different than your Primary Last Name), please complete and submit a Request to Change Diploma Last Name (DocuSign)",
+  "note": ""
+ },
+ {
+  "page": "p24",
+  "fact_index": 4,
+  "question": "where can I pay my student balance in person",
+  "has_identifier": 0,
+  "answer_span": "Payments can be made on MyCSULB or at the Cashier's Office, BH-101.",
+  "note": ""
+ },
+ {
+  "page": "p24",
+  "fact_index": 5,
+  "question": "How do I get a financial hold taken off my account?",
+  "has_identifier": 0,
+  "answer_span": "If you have an unpaid balance, you will have a financial hold placed on your academic record until the balance is paid in full or a written release from the originating office is received by the Student Financial Services Office, located at Brotman Hall 101.",
+  "note": ""
+ },
+ {
+  "page": "p24",
+  "fact_index": 6,
+  "question": "can I still see my grades if I owe the university money",
+  "has_identifier": 0,
+  "answer_span": "The hold restricts you from receiving University services, including but not limited to registration, and grades.",
+  "note": ""
+ },
+ {
+  "page": "p24",
+  "fact_index": 9,
+  "question": "What kinds of holds besides unpaid bills can block me from registering?",
+  "has_identifier": 0,
+  "answer_span": "Holds can range from lack of immunization for Measles/Rubella, to non-compliance of specific testing, to a variety of other reasons.",
+  "note": ""
+ },
+ {
+  "page": "p25",
+  "fact_index": 3,
+  "question": "PS 17-17 is jury duty an excused absence",
+  "has_identifier": 1,
+  "answer_span": "Excused absences include, but are not limited to: Illness, injury to the student, or medical conditions, including those related to pregnancy Death, injury, or serious illness of an immediate family member. An immediate family member is defined as a close relative, or a person residing in the immediate household of the student. Religious reasons (California Education Code section 89320) Jury duty, military service, or other government obligation",
+  "note": "Long span: jury duty appears at the end of the excused-absence list."
+ },
+ {
+  "page": "p25",
+  "fact_index": 5,
+  "question": "How far ahead do I need to tell my professor I'll miss class for a religious holiday?",
+  "has_identifier": 0,
+  "answer_span": "Advance notification (minimally one week in advance) is required and verification may be requested for the following absences: Jury duty, military service, or other government obligation Religious reasons",
+  "note": ""
+ },
+ {
+  "page": "p25",
+  "fact_index": 7,
+  "question": "can my professor ask for a doctor's note when I only missed one lecture",
+  "has_identifier": 0,
+  "answer_span": "Faculty members may only require students to provide verification for repeated or successive absences (three or more instructional hours), or absences on the days of tests, presentations, and other graded activities.",
+  "note": ""
+ },
+ {
+  "page": "p25",
+  "fact_index": 9,
+  "question": "I can't reach my professor to tell them I'll be absent, who else should I contact?",
+  "has_identifier": 0,
+  "answer_span": "Students who expect to be absent from the University for any valid reason, and who have found it difficult to inform their instructors, should notify the academic department office.",
+  "note": ""
+ },
+ {
+  "page": "p26",
+  "fact_index": 1,
+  "question": "If I retake a class, does the old F disappear from my transcript?",
+  "has_identifier": 0,
+  "answer_span": "Although the first grade will remain on the student’s permanent record, only the grade and grade points of the repeated course on the second attempt will count toward the grade point averages and units earned",
+  "note": ""
+ },
+ {
+  "page": "p26",
+  "fact_index": 2,
+  "question": "I used up all my grade forgiveness units, can I still repeat classes?",
+  "has_identifier": 0,
+  "answer_span": "Students may repeat up to an additional 12 units at CSULB for grades averaged (i.e., not for grade forgiveness), after which they may not repeat any additional courses at CSULB for grade forgiveness or grades averaged.",
+  "note": ""
+ },
+ {
+  "page": "p26",
+  "fact_index": 3,
+  "question": "can I repeat a class after I graduate to fix my GPA",
+  "has_identifier": 0,
+  "answer_span": "no student's permanent record may be altered after a degree has been granted based on attempts to successfully repeat a course in which a grade of D, F, or WU was obtained.",
+  "note": ""
+ },
+ {
+  "page": "p26",
+  "fact_index": 7,
+  "question": "PS 09-05: can I get units for a class I already passed with a C through dual enrollment in high school?",
+  "has_identifier": 1,
+  "answer_span": "an undergraduate student may not enroll in or receive unit credit for a course for which the student has already received a C, B, A, or CR , including a university-level course taken at a high school or another college or university.",
+  "note": ""
+ },
+ {
+  "page": "p27",
+  "fact_index": 0,
+  "question": "PS 09-08 how many bad semesters can I have removed from my GPA",
+  "has_identifier": 1,
+  "answer_span": "An undergraduate student may petition to have all the grades and units received during one or two semesters (or up to three quarter terms) of undergraduate work disregarded in the computation of grade point averages and academic standing.",
+  "note": ""
+ },
+ {
+  "page": "p27",
+  "fact_index": 3,
+  "question": "How long ago does a bad semester have to be before I can ask for academic renewal?",
+  "has_identifier": 0,
+  "answer_span": "At least five calendar years must have elapsed since the work in question was completed",
+  "note": ""
+ },
+ {
+  "page": "p27",
+  "fact_index": 4,
+  "question": "what grades do I need since then to qualify for academic renewal",
+  "has_identifier": 0,
+  "answer_span": "the student must have subsequently completed 15 semester units with a 3.0 GPA (or 30 semester units with a 2.5 or 45 semester units with a 2.0) at CSULB before filing a request for disregarding the coursework",
+  "note": ""
+ },
+ {
+  "page": "p27",
+  "fact_index": 6,
+  "question": "Can I use academic renewal to boost my GPA for grad school applications?",
+  "has_identifier": 0,
+  "answer_span": "No student may use academic renewal to raise any grade point average above what is required for graduation.",
+  "note": ""
+ },
+ {
+  "page": "p28",
+  "fact_index": 0,
+  "question": "how many units am I allowed to earn before going over the timely graduation limit",
+  "has_identifier": 0,
+  "answer_span": "Under this policy, students may earn up to 120% of the number of units (which means the 120% limit equates to 144 Timely Graduation units) required for the degree in their declared primary major in order to complete the degree.",
+  "note": ""
+ },
+ {
+  "page": "p28",
+  "fact_index": 2,
+  "question": "Do all of my community college units count toward my timely graduation total?",
+  "has_identifier": 0,
+  "answer_span": "For the benefit of transfer students, a maximum of 60 transfer units will be counted when determining Timely Graduation status.",
+  "note": ""
+ },
+ {
+  "page": "p28",
+  "fact_index": 3,
+  "question": "do AP credits count toward timely graduation units",
+  "has_identifier": 0,
+  "answer_span": "The following types of earned units are excluded when determining Timely Graduation status: Pre-baccalaureate credit Advanced Placement credit",
+  "note": ""
+ },
+ {
+  "page": "p28",
+  "fact_index": 5,
+  "question": "What happens if I hit my unit cap without having applied to graduate?",
+  "has_identifier": 0,
+  "answer_span": "Students who have not applied to graduate online by the time they have earned 100% of the units required for their degree will have an Enrollment - Timely Graduation hold placed on their record which will restrict registration activities.",
+  "note": "Doubtful: 'unit cap' is ambiguous (100% vs the 120% limit); span answers the 100% reading."
+ },
+ {
+  "page": "p29",
+  "fact_index": 0,
+  "question": "can I get a second bachelor's in biology",
+  "has_identifier": 0,
+  "answer_span": "CSULB accepts applications for a second baccalaureate degree only from highly qualified applicants to the following majors: Nursing, Engineering, Mathematics, Foreign Languages, Africana Studies, American Sign Language, American Studies, Asian Studies, Consumer Affairs, Philosophy, and Natural Sciences (excluding options in Biological Sciences).",
+  "note": ""
+ },
+ {
+  "page": "p29",
+  "fact_index": 2,
+  "question": "Can I add a minor while I'm doing my second bachelor's?",
+  "has_identifier": 0,
+  "answer_span": "students admitted to these programs cannot change their degree objective or declare additional majors or minors",
+  "note": ""
+ },
+ {
+  "page": "p29",
+  "fact_index": 3,
+  "question": "minimum GPA to apply for a second bachelor's degree",
+  "has_identifier": 0,
+  "answer_span": "Hold a baccalaureate degree with a cumulative GPA of at least 2.5.",
+  "note": ""
+ },
+ {
+  "page": "p29",
+  "fact_index": 5,
+  "question": "is there a fee waiver for the second bachelor's application",
+  "has_identifier": 0,
+  "answer_span": "Be aware that the CSU does not offer application fee waivers for applicants for second bachelor’s degree programs.",
+  "note": ""
+ },
+ {
+  "page": "p30",
+  "fact_index": 1,
+  "question": "How many upper-division units do I need for a bachelor's degree?",
+  "has_identifier": 0,
+  "answer_span": "Upper-division unit requirement (minimum of 40 units for a BA/BS degree)",
+  "note": ""
+ },
+ {
+  "page": "p30",
+  "fact_index": 4,
+  "question": "which ARR statuses do I need on every requirement to graduate",
+  "has_identifier": 1,
+  "answer_span": "All requirements must have a status of Requirement Met ( ) or Met with In-Progress Work ( ).",
+  "note": ""
+ },
+ {
+  "page": "p30",
+  "fact_index": 7,
+  "question": "I got a C- in a class that required a C, where will it show up on my degree audit?",
+  "has_identifier": 0,
+  "answer_span": "In such an instance, if you complete the course but do not receive the minimum grade, it will not meet the requirement and may instead appear in the “Unassigned Courses” category at the end of your ARR.",
+  "note": ""
+ },
+ {
+  "page": "p30",
+  "fact_index": 8,
+  "question": "how can I see how my classes would count if I switched majors",
+  "has_identifier": 0,
+  "answer_span": "If you are considering making any changes to your academic program, you should use the What-if Report feature.",
+  "note": ""
+ }
+]
