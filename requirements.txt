@@ -1,0 +1,20 @@
+# Tested with Python 3.11 and the versions below; newer minor versions should also work.
+bm25s>=0.2.6
+PyStemmer>=2.2
+numpy>=1.26
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.3
+statsmodels>=0.14
+datasketch>=1.6
+torch>=2.1
+transformers>=4.41
+sentence-transformers>=3.0
+datasets>=2.19
+accelerate>=1.1
+sentencepiece>=0.2    # T5 query generator (CSULB adaptation)
+protobuf>=4.25
+beautifulsoup4>=4.12
+requests>=2.31
+matplotlib>=3.8
+gradio>=4.0
