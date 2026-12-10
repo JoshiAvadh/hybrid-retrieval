@@ -43,14 +43,16 @@ validation/           author verification sheets for AI-produced labels
 paper/                final paper (see paper/README.md)
 ```
 
-`data/`, `cache/`, `models/` and `results/runs/` are created by the scripts and are not committed (see `.gitignore`).
+`data/`, `cache/` and `models/` are created by the scripts and are not committed (see `.gitignore`).
+The saved rankings in `results/runs/` (every system, dev and test, FiQA and CSULB) **are** committed, so steps 08-14
+can be rerun without a GPU or a new test run.
 
 ## Setup
 
 Python 3.10+ (tested on 3.11). A GPU (CUDA or Apple MPS) is strongly recommended for steps 03, 04, 06, 07 and csulb_03/05/06.
 
 ```bash
-git clone <this repo> && cd hybrid-retrieval
+git clone https://github.com/JoshiAvadh/hybrid-retrieval.git && cd hybrid-retrieval
 pip install -r requirements.txt
 ```
 

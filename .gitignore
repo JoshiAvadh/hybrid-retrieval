@@ -2,7 +2,6 @@
 data/
 cache/
 models/
-results/runs/
 results/csulb_snapshot_*/
 *.zip
 *.npy
