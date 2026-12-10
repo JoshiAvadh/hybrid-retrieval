@@ -1,0 +1,57 @@
+{
+  "runs": [
+    {
+      "at": "2026-11-21T15:01:15",
+      "seconds": 93.6,
+      "device": "mps",
+      "frozen": {
+        "bm25": {
+          "k1": 0.9,
+          "b": 0.75,
+          "normalize_identifiers": true,
+          "dev_ndcg@10": 0.2665,
+          "n_dev_identifier_queries": 60
+        },
+        "dense_s2": {
+          "model": "BAAI/bge-small-en-v1.5",
+          "max_len": 512,
+          "dev_ndcg@10": 0.4089
+        },
+        "dense_s3": {
+          "model": "models/s3_lr1e-5/final",
+          "max_len": 512,
+          "base_model": "BAAI/bge-small-en-v1.5",
+          "epochs": 3,
+          "lr": 1e-05,
+          "batch_size": 32,
+          "best_checkpoint": "models/s3_lr1e-5/checkpoints/checkpoint-886",
+          "best_checkpoint_dev_ndcg@10": 0.4066144785395456
+        },
+        "fusion_s4p": {
+          "method": "convex",
+          "alpha": 0.7,
+          "dev_ndcg@10": 0.4212,
+          "dense_ndcg@10": 0.4089,
+          "bm25_ndcg@10": 0.2665
+        },
+        "fusion_s4": {
+          "method": "convex",
+          "alpha": 0.6,
+          "dev_ndcg@10": 0.4393,
+          "dense_ndcg@10": 0.4064,
+          "bm25_ndcg@10": 0.2665
+        },
+        "rerank": {
+          "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "max_len": 512,
+          "input": "S4_hybrid",
+          "depth": 20,
+          "alpha": 0.7,
+          "dev_ndcg@10": 0.4478,
+          "plain_rerank_depth100_dev_ndcg@10": 0.3724,
+          "s4_dev_ndcg@10": 0.4393
+        }
+      }
+    }
+  ]
+}

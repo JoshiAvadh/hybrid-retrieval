@@ -1,0 +1,16 @@
+collection,n,mean_gain,term,coef,ci_low,ci_high,p_hc3
+FiQA test: S4 - S2,648,0.0188,const,0.0269,0.0134,0.0405,0.00011
+FiQA test: S4 - S2,648,0.0188,jaccard,0.0164,0.0033,0.0322,0.0276
+FiQA test: S4 - S2,648,0.0188,identifier,-0.0614,-0.1165,-0.018,0.01317
+FiQA test: S4 - S2,648,0.0188,log_gold_words,0.0015,-0.0106,0.0138,0.80915
+FiQA test: S4 - S2,648,0.0188,query_words,0.0036,-0.0114,0.0204,0.66005
+CSULB main test: (BM25+S2) - S2,61,0.0883,const,0.0954,0.0265,0.1739,0.01549
+CSULB main test: (BM25+S2) - S2,61,0.0883,jaccard,0.0248,-0.0445,0.1026,0.45703
+CSULB main test: (BM25+S2) - S2,61,0.0883,identifier,-0.048,-0.2311,0.1289,0.61641
+CSULB main test: (BM25+S2) - S2,61,0.0883,log_gold_words,0.0638,-0.0249,0.1519,0.14529
+CSULB main test: (BM25+S2) - S2,61,0.0883,query_words,-0.0204,-0.0971,0.0577,0.63932
+CSULB blind test: (BM25+S2) - S2,84,0.09,const,0.0919,0.0442,0.1402,0.00034
+CSULB blind test: (BM25+S2) - S2,84,0.09,jaccard,-0.0023,-0.0721,0.1103,0.96318
+CSULB blind test: (BM25+S2) - S2,84,0.09,identifier,-0.0135,-0.1105,0.0725,0.7904
+CSULB blind test: (BM25+S2) - S2,84,0.09,log_gold_words,-0.0146,-0.094,0.0888,0.7811
+CSULB blind test: (BM25+S2) - S2,84,0.09,query_words,0.0063,-0.0401,0.0527,0.79324

@@ -1,0 +1,4 @@
+sheet,checked,confirmed,corrected,answerable_yes,natural_yes,confirmed_pct
+answer judgments (correct/supported),50,29,21,,,58.0
+FiQA audit relevance,30,25,5,,,83.3
+set B test questions,85,84,1,82.0,82.0,98.8

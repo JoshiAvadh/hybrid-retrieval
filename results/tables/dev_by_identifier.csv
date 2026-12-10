@@ -1,0 +1,13 @@
+group,system,n,ndcg@10,ci_low,ci_high
+identifier,S1 BM25,60,0.3671,0.2852,0.4594
+identifier,S2 bge-small,60,0.4408,0.3509,0.5378
+identifier,S3 fine-tuned,60,0.4416,0.3539,0.5375
+identifier,S4′ hybrid (S1+S2),60,0.4603,0.3686,0.5494
+identifier,S4 hybrid (S1+S3),60,0.4709,0.3777,0.5651
+identifier,S5 S4 + reranker,60,0.4329,0.3466,0.5154
+other,S1 BM25,440,0.2528,0.2212,0.282
+other,S2 bge-small,440,0.4045,0.3693,0.4396
+other,S3 fine-tuned,440,0.4016,0.3671,0.4342
+other,S4′ hybrid (S1+S2),440,0.4158,0.3813,0.4498
+other,S4 hybrid (S1+S3),440,0.435,0.4002,0.4673
+other,S5 S4 + reranker,440,0.3641,0.3297,0.3978

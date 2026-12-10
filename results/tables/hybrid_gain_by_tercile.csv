@@ -1,0 +1,4 @@
+tercile,n,mean_gain_S4_minus_S2,ci_low,ci_high,share_gain_pos,share_gain_neg,median_gold_words,median_jaccard
+low,203,-0.0086,-0.0316,0.015,0.158,0.172,185.0,0.0238
+medium,208,0.0162,-0.0099,0.0397,0.269,0.216,176.91666666666669,0.0522
+high,237,0.0445,0.0238,0.0671,0.392,0.215,133.5,0.1

@@ -1,0 +1,5 @@
+comparison,mean_ndcg@10_diff,p_value,p_holm,significant_at_0.05
+S4 vs S1,0.1709,0.0001,0.0004,True
+S3 vs S2,-0.0047,0.50345,1.0,False
+S4 vs S4',0.0036,0.52905,1.0,False
+S5 vs S4,0.0095,0.0009,0.0027,True

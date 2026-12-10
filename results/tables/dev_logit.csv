@@ -1,0 +1,6 @@
+,coef,ci_low,ci_high,p_value,outcome
+const,-0.9823,-1.1867,-0.7779,0.0,"S1_bm25 or S4_hybrid beats S3_finetuned (rate 0.284, n=500)"
+jaccard,0.4255,0.2145,0.6364,8e-05,"S1_bm25 or S4_hybrid beats S3_finetuned (rate 0.284, n=500)"
+identifier,-0.0474,-0.2514,0.1566,0.64878,"S1_bm25 or S4_hybrid beats S3_finetuned (rate 0.284, n=500)"
+log_gold_words,0.36,0.1325,0.5876,0.00193,"S1_bm25 or S4_hybrid beats S3_finetuned (rate 0.284, n=500)"
+query_words,0.1297,-0.0727,0.3321,0.20912,"S1_bm25 or S4_hybrid beats S3_finetuned (rate 0.284, n=500)"

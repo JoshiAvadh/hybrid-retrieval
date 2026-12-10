@@ -1,0 +1,5 @@
+dense_model,hybrid_minus_dense_ndcg@10,ci_low,ci_high,p_value,p_holm
+S2_dense,0.09,0.0468,0.1297,0.0001,0.0004
+S3_finetuned,0.1434,0.089,0.1939,0.0001,0.0004
+adapted_all_pages,0.1076,0.0546,0.1608,0.0001,0.0004
+adapted_dev_pages_only,0.105,0.0607,0.1504,0.0001,0.0004

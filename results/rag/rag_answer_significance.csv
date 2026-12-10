@@ -1,0 +1,7 @@
+set,comparison,diff_correct,ci_low_10k,ci_high_10k,randomization_p,mcnemar_exact_p,a_only,b_only,n
+main_test,hybrid vs dense,0.033,-0.066,0.131,0.7602,0.7539,6,4,61
+main_test,hybrid vs bm25,0.131,0.0,0.262,0.0761,0.0768,12,4,61
+main_test,dense vs bm25,0.098,-0.033,0.23,0.2074,0.2101,11,5,61
+blind_test,hybrid vs dense,0.06,-0.036,0.155,0.3017,0.3018,10,5,84
+blind_test,hybrid vs bm25,0.06,-0.036,0.155,0.3313,0.3323,11,6,84
+blind_test,dense vs bm25,0.0,-0.107,0.095,1.0,1.0,9,9,84

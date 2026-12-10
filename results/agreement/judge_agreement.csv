@@ -1,0 +1,3 @@
+item,n,agreement,kappa
+"answer correctness (main test, 50 rows)",50,1.0,1.0
+FiQA audit relevance (30 rows),30,0.833,0.67

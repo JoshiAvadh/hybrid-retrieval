@@ -1,0 +1,3 @@
+max_len,dev_ndcg@10,dev_recall@100,encode_s,device,ms_per_query,index_mb_fp32
+256,0.3983,0.6882,1548.4,mps,1.11,88.5
+512,0.4089,0.7078,583.6,mps,1.13,88.5

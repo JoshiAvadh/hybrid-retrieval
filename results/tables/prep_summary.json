@@ -1,0 +1,44 @@
+{
+  "passages_after_merge": 57628,
+  "duplicates_merged": 10,
+  "labels_raw": {
+    "train": 14166,
+    "dev": 1238,
+    "test": 1706
+  },
+  "labels_after_merge": {
+    "train": 14166,
+    "dev": 1238,
+    "test": 1706
+  },
+  "empty_passages": 38,
+  "short_passages_lt5_words": 35,
+  "near_duplicate_pairs": 98,
+  "tercile_cutoffs_dev": [
+    0.03636363636363636,
+    0.06818181818181818
+  ],
+  "tercile_counts": {
+    "dev": {
+      "low": 168,
+      "medium": 166,
+      "high": 166
+    },
+    "test": {
+      "low": 203,
+      "medium": 208,
+      "high": 237
+    },
+    "train": {
+      "low": 1788,
+      "medium": 1755,
+      "high": 1957
+    }
+  },
+  "identifier_queries": {
+    "dev": 60,
+    "test": 85,
+    "train": 721
+  },
+  "seconds": 67.2
+}

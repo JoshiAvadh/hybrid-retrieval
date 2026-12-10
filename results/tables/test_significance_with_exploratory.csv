@@ -1,0 +1,6 @@
+comparison,kind,mean_ndcg@10_diff,diff_ci_low,diff_ci_high,p_value,p_holm_5_comparisons,significant_at_0.05,n_queries
+S4 vs S1,planned,0.1709,0.152,0.1907,0.0001,0.0005,True,648
+S3 vs S2,planned,-0.0047,-0.0192,0.0093,0.50345,1.0,False,648
+S4 vs S4',planned,0.0036,-0.008,0.015,0.52905,1.0,False,648
+S5 vs S4,planned,0.0095,0.0043,0.0155,0.0009,0.0036,True,648
+S4 vs S2,exploratory (post hoc),0.0188,0.005,0.0321,0.0059,0.0177,True,648

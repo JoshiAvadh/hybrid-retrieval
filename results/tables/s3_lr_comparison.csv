@@ -1,0 +1,7 @@
+lr,epoch,dev_ndcg@10,s2_dev_ndcg@10,out
+2e-05,1,0.4032,0.4089,models/s3
+2e-05,2,0.401,0.4089,models/s3
+2e-05,3,0.4007,0.4089,models/s3
+1e-05,1,0.4039,0.4089,models/s3_lr1e-5
+1e-05,2,0.4066,0.4089,models/s3_lr1e-5
+1e-05,3,0.4044,0.4089,models/s3_lr1e-5

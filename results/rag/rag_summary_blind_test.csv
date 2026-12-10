@@ -1,0 +1,6 @@
+condition,n,gold_in_context,correct,abstained,cites_gold,supported_of_answered
+closed_book,84,,0.0,0.964,,
+bm25,84,0.786,0.643,0.238,0.56,
+dense,84,0.798,0.643,0.179,0.56,
+hybrid,84,0.893,0.702,0.167,0.56,
+oracle,84,1.0,0.75,0.19,0.655,
