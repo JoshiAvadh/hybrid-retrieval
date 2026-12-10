@@ -3,6 +3,9 @@ data/
 cache/
 models/
 results/csulb_snapshot_*/
+
+# Paper (kept locally, not published in this repo)
+paper/
 *.zip
 *.npy
 

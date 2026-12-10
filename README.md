@@ -40,7 +40,6 @@ results/tables, results/figures   outputs used in the paper
 results/rag/          RAG answers, judge sheets and summaries (csulb_06)
 results/agreement/    second-judge labels and agreement (kappa)
 validation/           author verification sheets for AI-produced labels
-paper/                final paper (see paper/README.md)
 ```
 
 `data/`, `cache/` and `models/` are created by the scripts and are not committed (see `.gitignore`).
