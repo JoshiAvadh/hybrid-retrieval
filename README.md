@@ -137,7 +137,7 @@ use a separate copy of the repo (`HR_ROOT=/tmp/copy`) so they do not overwrite r
 ## Demo
 
 ```bash
-python demo/app.py            # after steps 00-06; add --share for a public link
+python demo/app.py            
 ```
 
 Type a question (or pick a FiQA dev question) and see the top 5 passages from S1, S2, S3, S4 and S5 side by side;
